@@ -1,0 +1,24 @@
+# Qt build files
+*.pro.user
+*.pro.user.*
+build/
+debug/
+release/
+*.o
+*.obj
+*.exe
+*.dll
+Makefile
+.qmake.stash
+
+# Qt Creator
+*.autosave
+
+# Android/iOS
+android-build/
+*.apk
+*.ipa
+
+# Windows
+Thumbs.db
+desktop.ini
