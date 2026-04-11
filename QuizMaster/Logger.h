@@ -1,6 +1,8 @@
 #ifndef LOGGER_H
 #define LOGGER_H
 
+#include <cstdint>
+#include <memory>
 #include <QFile>
 #include <QTextStream>
 #include <QMutex>
@@ -26,14 +28,9 @@
 class Logger
 {
 public:
-    // Call once in main() — opens the log file and installs the handler
     static void install();
-
-    // Flush and close the log file (call before app.exec() returns)
     static void shutdown();
-
-    // Current log file path (useful to display in a "Send logs" feature)
-    static QString logFilePath();
+    [[nodiscard]] static QString logFilePath();
 
 private:
     static void messageHandler(QtMsgType type,
@@ -42,11 +39,11 @@ private:
 
     static void rotateLogs(const QString &logDir);
 
-    static QFile        *s_file;
-    static QTextStream  *s_stream;
-    static QMutex        s_mutex;
+    static std::unique_ptr<QFile>       s_file;
+    static std::unique_ptr<QTextStream> s_stream;
+    static QMutex                       s_mutex;
 
-    static const int MAX_LOG_FILES = 5;
+    static constexpr int32_t MAX_LOG_FILES{5};
 };
 
 #endif // LOGGER_H

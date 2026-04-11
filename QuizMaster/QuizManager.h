@@ -1,6 +1,7 @@
 #ifndef QUIZMANAGER_H
 #define QUIZMANAGER_H
 
+#include <cstdint>
 #include <QObject>
 #include <QTimer>
 #include <QStringList>
@@ -32,35 +33,32 @@ class QuizManager : public QObject
 public:
     explicit QuizManager(QObject *parent = nullptr);
 
-    // State getters
-    int         currentIndex()    const;
-    int         score()           const;
-    int         timeLeft()        const;
-    bool        answered()        const;
-    int         selectedAnswer()  const;
-    int         totalQuestions()  const;
-    QString     currentQuestion() const;
-    QStringList currentAnswers()  const;
-    QString     currentCategory() const;
+    [[nodiscard]] int32_t       currentIndex()    const;
+    [[nodiscard]] int32_t       score()           const;
+    [[nodiscard]] int32_t       timeLeft()        const;
+    [[nodiscard]] bool          answered()        const;
+    [[nodiscard]] int32_t       selectedAnswer()  const;
+    [[nodiscard]] int32_t       totalQuestions()  const;
+    [[nodiscard]] QString       currentQuestion() const;
+    [[nodiscard]] QStringList   currentAnswers()  const;
+    [[nodiscard]] QString       currentCategory() const;
 
-    // Config getters
-    QVariantList categories()     const;
-    int          timerSeconds()   const;
-    bool         dataReady()      const;
-    QString      loadError()      const;
+    [[nodiscard]] QVariantList  categories()      const;
+    [[nodiscard]] int32_t       timerSeconds()    const;
+    [[nodiscard]] bool          dataReady()       const;
+    [[nodiscard]] QString       loadError()       const;
 
-    // Quiz actions
-    Q_INVOKABLE void    selectAnswer(int index);
-    Q_INVOKABLE void    resetQuiz();
+    // Qt moc requires plain 'int' for Q_INVOKABLE parameters exposed to QML
+    Q_INVOKABLE void selectAnswer(int index);
+    Q_INVOKABLE void resetQuiz();
 
-    // Visual helpers — looked up from JSON category data
-    Q_INVOKABLE QString answerColor(int index)            const;
-    Q_INVOKABLE QString categoryColor(const QString &cat) const;
-    Q_INVOKABLE QString categoryEmoji(const QString &cat) const;
-    Q_INVOKABLE QString categoryDarkColor(const QString &cat) const;
-    Q_INVOKABLE QString resultMessage()                   const;
-    Q_INVOKABLE QString resultColor()                     const;
-    Q_INVOKABLE QString categoryGradientBottom(const QString &cat) const;
+    [[nodiscard]] Q_INVOKABLE QString answerColor(int index)                    const;
+    [[nodiscard]] Q_INVOKABLE QString categoryColor(const QString &cat)         const;
+    [[nodiscard]] Q_INVOKABLE QString categoryEmoji(const QString &cat)         const;
+    [[nodiscard]] Q_INVOKABLE QString categoryDarkColor(const QString &cat)     const;
+    [[nodiscard]] Q_INVOKABLE QString resultMessage()                           const;
+    [[nodiscard]] Q_INVOKABLE QString resultColor()                             const;
+    [[nodiscard]] Q_INVOKABLE QString categoryGradientBottom(const QString &cat) const;
 
 signals:
     void currentIndexChanged();
@@ -69,7 +67,7 @@ signals:
     void answeredChanged();
     void selectedAnswerChanged();
     void quizFinished();
-    void dataLoaded();          // emitted after JSON is parsed successfully
+    void dataLoaded();
     void dataLoadFailed(const QString &error);
 
 private slots:
@@ -77,32 +75,27 @@ private slots:
     void onNextTimerFired();
 
 private:
-    // JSON loading
-    bool loadFromJson(const QString &filePath);
-    QString resolveDataPath() const;
+    [[nodiscard]] bool    loadFromJson(const QString &filePath);
+    [[nodiscard]] QString resolveDataPath() const;
 
-    // Data — all sourced from JSON
-    QList<QuizQuestion> m_questions;
-    QVariantList        m_categories;    // raw JSON array — passed directly to QML
-    QMap<QString, QVariantMap> m_categoryMap; // name → category object for fast lookup
+    QList<QuizQuestion>        m_questions{};
+    QVariantList               m_categories{};
+    QMap<QString, QVariantMap> m_categoryMap{};
 
-    // Settings from JSON
-    int  m_timerSeconds       = 15;
-    int  m_autoAdvanceDelayMs = 1200;
+    int32_t m_timerSeconds{15};
+    int32_t m_autoAdvanceDelayMs{1200};
 
-    // Quiz state
-    int   m_currentIndex;
-    int   m_score;
-    int   m_timeLeft;
-    bool  m_answered;
-    int   m_selectedAnswer;
+    int32_t m_currentIndex{0};
+    int32_t m_score{0};
+    int32_t m_timeLeft{15};
+    bool    m_answered{false};
+    int32_t m_selectedAnswer{-1};
 
-    // Status
-    bool    m_dataReady = false;
-    QString m_loadError;
+    bool    m_dataReady{false};
+    QString m_loadError{};
 
-    QTimer *m_countdownTimer;
-    QTimer *m_nextTimer;
+    QTimer *m_countdownTimer{nullptr};
+    QTimer *m_nextTimer{nullptr};
 };
 
 #endif // QUIZMANAGER_H

@@ -10,11 +10,6 @@
 // ── Constructor ────────────────────────────────────────────────
 QuizManager::QuizManager(QObject *parent)
     : QObject(parent)
-    , m_currentIndex(0)
-    , m_score(0)
-    , m_timeLeft(15)
-    , m_answered(false)
-    , m_selectedAnswer(-1)
 {
     qCInfo(lcQuizManager) << "QuizManager initialising";
 
@@ -25,13 +20,12 @@ QuizManager::QuizManager(QObject *parent)
     m_nextTimer->setSingleShot(true);
     connect(m_nextTimer, &QTimer::timeout, this, &QuizManager::onNextTimerFired);
 
-    // Load all data from JSON — no hardcoded values remain
-    QString path = resolveDataPath();
+    const QString path{resolveDataPath()};
     if (loadFromJson(path)) {
         m_countdownTimer->setInterval(1000);
         m_nextTimer->setInterval(m_autoAdvanceDelayMs);
-        m_timeLeft   = m_timerSeconds;
-        m_dataReady  = true;
+        m_timeLeft  = m_timerSeconds;
+        m_dataReady = true;
         emit dataLoaded();
         m_countdownTimer->start();
         qCInfo(lcQuizManager) << "Ready —" << m_questions.size()
@@ -44,22 +38,20 @@ QuizManager::QuizManager(QObject *parent)
 
 // ── JSON path resolution ───────────────────────────────────────
 // Priority:
-//   1. External file in app data dir (allows OTA update without reinstall)
+//   1. External file alongside the executable (allows OTA update)
 //   2. Deployed assets folder (development builds)
-//   3. Qt resource (qrc — compiled into binary for release builds)
+//   3. Release install layout
+//   4. Qt resource compiled into the binary (publishing)
 QString QuizManager::resolveDataPath() const
 {
-    const QString filename  = "quiz_data.json";
-    const QString appDir    = QCoreApplication::applicationDirPath();
+    const QString filename{"quiz_data.json"};
+    const QString appDir{QCoreApplication::applicationDirPath()};
 
-    // Candidate paths — checked in priority order
-    // On Windows desktop the exe lives in  build-dir/debug/
-    // Felgo deploys assets one level up at  build-dir/assets/
-    QStringList candidates = {
-        appDir + "/../quiz_data.json",          // 1: OTA external override
-        appDir + "/../assets/" + filename,      // 2: Felgo dev build (build-dir/assets/)
-        appDir + "/assets/"    + filename,      // 3: release install layout
-        ":/assets/"            + filename       // 4: compiled qrc (publishing)
+    const QStringList candidates{
+        appDir + "/../quiz_data.json",
+        appDir + "/../assets/" + filename,
+        appDir + "/assets/"   + filename,
+        ":/assets/"           + filename
     };
 
     for (const QString &path : candidates) {
@@ -70,10 +62,8 @@ QString QuizManager::resolveDataPath() const
         qCDebug(lcQuizManager) << "Not found:" << path;
     }
 
-    // Last resort — return qrc path and let QFile handle the error message
-    qCWarning(lcQuizManager) << "No quiz_data.json found in any candidate path"
-                             << "— falling back to qrc";
-    return ":/assets/" + filename;
+    qCWarning(lcQuizManager) << "No quiz_data.json found in any candidate path — falling back to qrc";
+    return QString{":/assets/"} + filename;
 }
 
 // ── JSON parser ────────────────────────────────────────────────
@@ -81,7 +71,7 @@ bool QuizManager::loadFromJson(const QString &filePath)
 {
     qCInfo(lcQuizManager) << "Loading quiz data from:" << filePath;
 
-    QFile file(filePath);
+    QFile file{filePath};
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         m_loadError = "Cannot open file: " + filePath;
         qCCritical(lcQuizManager) << m_loadError;
@@ -89,8 +79,8 @@ bool QuizManager::loadFromJson(const QString &filePath)
         return false;
     }
 
-    QJsonParseError parseError;
-    QJsonDocument   doc = QJsonDocument::fromJson(file.readAll(), &parseError);
+    QJsonParseError parseError{};
+    const QJsonDocument doc{QJsonDocument::fromJson(file.readAll(), &parseError)};
     file.close();
 
     if (parseError.error != QJsonParseError::NoError) {
@@ -109,11 +99,11 @@ bool QuizManager::loadFromJson(const QString &filePath)
         return false;
     }
 
-    QJsonObject root = doc.object();
+    const QJsonObject root{doc.object()};
 
     // ── Parse settings ─────────────────────────────────────────
     if (root.contains("settings") && root["settings"].isObject()) {
-        QJsonObject s   = root["settings"].toObject();
+        const QJsonObject s{root["settings"].toObject()};
         m_timerSeconds       = s.value("timerSeconds").toInt(15);
         m_autoAdvanceDelayMs = s.value("autoAdvanceDelayMs").toInt(1200);
         qCDebug(lcQuizManager) << "Settings — timer:" << m_timerSeconds
@@ -132,9 +122,9 @@ bool QuizManager::loadFromJson(const QString &filePath)
     }
 
     for (const QJsonValue &val : root["categories"].toArray()) {
-        if (!val.isObject()) continue;
-        QVariantMap cat = val.toObject().toVariantMap();
-        QString name    = cat.value("name").toString();
+        if (!val.isObject()) { continue; }
+        const QVariantMap cat{val.toObject().toVariantMap()};
+        const QString name{cat.value("name").toString()};
         if (name.isEmpty()) {
             qCWarning(lcQuizManager) << "Skipping category with empty name";
             continue;
@@ -157,23 +147,22 @@ bool QuizManager::loadFromJson(const QString &filePath)
         return false;
     }
 
-    int skipped = 0;
+    int32_t skipped{0};
     for (const QJsonValue &val : root["questions"].toArray()) {
         if (!val.isObject()) { skipped++; continue; }
-        QJsonObject obj = val.toObject();
+        const QJsonObject obj{val.toObject()};
 
-        QuizQuestion q;
+        QuizQuestion q{};
         q.question     = obj.value("question").toString().trimmed();
         q.correctIndex = obj.value("correctIndex").toInt(-1);
         q.category     = obj.value("category").toString().trimmed();
 
-        // Parse answers array
         if (obj.contains("answers") && obj["answers"].isArray()) {
-            for (const QJsonValue &a : obj["answers"].toArray())
+            for (const QJsonValue &a : obj["answers"].toArray()) {
                 q.answers << a.toString();
+            }
         }
 
-        // Validate before accepting
         if (q.question.isEmpty()) {
             qCWarning(lcQuizManager) << "Skipping question with empty text";
             skipped++; continue;
@@ -183,7 +172,7 @@ bool QuizManager::loadFromJson(const QString &filePath)
                                      << q.answers.size() << "):" << q.question;
             skipped++; continue;
         }
-        if (q.correctIndex < 0 || q.correctIndex >= q.answers.size()) {
+        if ((q.correctIndex < 0) || (q.correctIndex >= static_cast<int32_t>(q.answers.size()))) {
             qCWarning(lcQuizManager) << "Skipping question (invalid correctIndex"
                                      << q.correctIndex << "):" << q.question;
             skipped++; continue;
@@ -198,8 +187,9 @@ bool QuizManager::loadFromJson(const QString &filePath)
         qCDebug(lcQuizManager) << "Question loaded [" << q.category << "]:" << q.question;
     }
 
-    if (skipped > 0)
+    if (skipped > 0) {
         qCWarning(lcQuizManager) << skipped << "questions skipped due to validation errors";
+    }
 
     if (m_questions.isEmpty()) {
         m_loadError = "No valid questions found in JSON";
@@ -216,7 +206,7 @@ bool QuizManager::loadFromJson(const QString &filePath)
 // ── Timer slots ────────────────────────────────────────────────
 void QuizManager::onTimerTick()
 {
-    if (m_answered) return;
+    if (m_answered) { return; }
     if (m_timeLeft > 0) {
         m_timeLeft--;
         emit timeLeftChanged();
@@ -233,11 +223,11 @@ void QuizManager::onTimerTick()
 
 void QuizManager::onNextTimerFired()
 {
-    if (m_currentIndex + 1 < m_questions.size()) {
+    if (m_currentIndex + 1 < static_cast<int32_t>(m_questions.size())) {
         m_currentIndex++;
         m_selectedAnswer = -1;
         m_answered       = false;
-        m_timeLeft       = m_timerSeconds;   // from JSON
+        m_timeLeft       = m_timerSeconds;
         emit currentIndexChanged();
         emit selectedAnswerChanged();
         emit answeredChanged();
@@ -261,9 +251,9 @@ void QuizManager::selectAnswer(int index)
         qCWarning(lcQuizManager) << "selectAnswer ignored — already answered";
         return;
     }
-    m_selectedAnswer = index;
+    m_selectedAnswer = static_cast<int32_t>(index);
     m_answered       = true;
-    bool correct = (index == m_questions[m_currentIndex].correctIndex);
+    const bool correct{static_cast<int32_t>(index) == m_questions[m_currentIndex].correctIndex};
     qCInfo(lcQuizManager) << "Q" << m_currentIndex + 1
                           << "answered:" << index
                           << "| correct:" << m_questions[m_currentIndex].correctIndex
@@ -292,7 +282,7 @@ void QuizManager::resetQuiz()
     m_countdownTimer->start();
 }
 
-// ── Visual helpers — read from JSON category map ───────────────
+// ── Visual helpers ─────────────────────────────────────────────
 QString QuizManager::categoryColor(const QString &cat) const
 {
     return m_categoryMap.value(cat).value("color", "#e94560").toString();
@@ -308,59 +298,79 @@ QString QuizManager::categoryDarkColor(const QString &cat) const
     return m_categoryMap.value(cat).value("darkColor", "#1a1a2e").toString();
 }
 
-QString QuizManager::categoryGradientBottom(const QString &cat) const
+QString QuizManager::categoryGradientBottom([[maybe_unused]] const QString &cat) const
 {
-    Q_UNUSED(cat)
-    return "#1a1a2e";
+    return QStringLiteral("#1a1a2e");
 }
 
 QString QuizManager::answerColor(int index) const
 {
-    if (!m_answered)  return "#1e2d45";
-    if (index == m_questions[m_currentIndex].correctIndex) return "#27ae60";
-    if (index == m_selectedAnswer)  return "#e74c3c";
-    return "#1e2d45";
+    const int32_t idx{static_cast<int32_t>(index)};
+    if (!m_answered) {
+        return QStringLiteral("#1e2d45");
+    } else if (idx == m_questions[m_currentIndex].correctIndex) {
+        return QStringLiteral("#27ae60");
+    } else if (idx == m_selectedAnswer) {
+        return QStringLiteral("#e74c3c");
+    } else {
+        return QStringLiteral("#1e2d45");
+    }
 }
 
 QString QuizManager::resultMessage() const
 {
-    double pct = static_cast<double>(m_score) / m_questions.size();
-    if (pct == 1.0) return "Perfect Score!";
-    if (pct >= 0.8) return "Excellent!";
-    if (pct >= 0.6) return "Good Job!";
-    if (pct >= 0.4) return "Keep Practicing!";
-    return "Better Luck Next Time!";
+    const double pct{static_cast<double>(m_score) / static_cast<double>(m_questions.size())};
+    if (pct == 1.0) {
+        return QStringLiteral("Perfect Score!");
+    } else if (pct >= 0.8) {
+        return QStringLiteral("Excellent!");
+    } else if (pct >= 0.6) {
+        return QStringLiteral("Good Job!");
+    } else if (pct >= 0.4) {
+        return QStringLiteral("Keep Practicing!");
+    } else {
+        return QStringLiteral("Better Luck Next Time!");
+    }
 }
 
 QString QuizManager::resultColor() const
 {
-    double pct = static_cast<double>(m_score) / m_questions.size();
-    if (pct >= 0.8) return "#27ae60";
-    if (pct >= 0.5) return "#f39c12";
-    return "#e74c3c";
+    const double pct{static_cast<double>(m_score) / static_cast<double>(m_questions.size())};
+    if (pct >= 0.8) {
+        return QStringLiteral("#27ae60");
+    } else if (pct >= 0.5) {
+        return QStringLiteral("#f39c12");
+    } else {
+        return QStringLiteral("#e74c3c");
+    }
 }
 
 // ── Getters ────────────────────────────────────────────────────
-int          QuizManager::currentIndex()   const { return m_currentIndex; }
-int          QuizManager::score()          const { return m_score; }
-int          QuizManager::timeLeft()       const { return m_timeLeft; }
+int32_t      QuizManager::currentIndex()   const { return m_currentIndex; }
+int32_t      QuizManager::score()          const { return m_score; }
+int32_t      QuizManager::timeLeft()       const { return m_timeLeft; }
 bool         QuizManager::answered()       const { return m_answered; }
-int          QuizManager::selectedAnswer() const { return m_selectedAnswer; }
-int          QuizManager::totalQuestions() const { return m_questions.size(); }
+int32_t      QuizManager::selectedAnswer() const { return m_selectedAnswer; }
+int32_t      QuizManager::totalQuestions() const { return static_cast<int32_t>(m_questions.size()); }
 QVariantList QuizManager::categories()     const { return m_categories; }
-int          QuizManager::timerSeconds()   const { return m_timerSeconds; }
+int32_t      QuizManager::timerSeconds()   const { return m_timerSeconds; }
 bool         QuizManager::dataReady()      const { return m_dataReady; }
 QString      QuizManager::loadError()      const { return m_loadError; }
 
-QString QuizManager::currentQuestion() const {
-    return m_currentIndex < m_questions.size()
-           ? m_questions[m_currentIndex].question : QString();
+QString QuizManager::currentQuestion() const
+{
+    return (m_currentIndex < static_cast<int32_t>(m_questions.size()))
+           ? m_questions[m_currentIndex].question : QString{};
 }
-QStringList QuizManager::currentAnswers() const {
-    return m_currentIndex < m_questions.size()
-           ? m_questions[m_currentIndex].answers : QStringList();
+
+QStringList QuizManager::currentAnswers() const
+{
+    return (m_currentIndex < static_cast<int32_t>(m_questions.size()))
+           ? m_questions[m_currentIndex].answers : QStringList{};
 }
-QString QuizManager::currentCategory() const {
-    return m_currentIndex < m_questions.size()
-           ? m_questions[m_currentIndex].category : QString();
+
+QString QuizManager::currentCategory() const
+{
+    return (m_currentIndex < static_cast<int32_t>(m_questions.size()))
+           ? m_questions[m_currentIndex].category : QString{};
 }

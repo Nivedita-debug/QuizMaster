@@ -1,0 +1,144 @@
+{
+  "_info": {
+    "description": "QuizMaster — configurable quiz data file",
+    "version": "1.0.0",
+    "note": "Edit this file to add questions or categories without recompiling"
+  },
+
+  "settings": {
+    "timerSeconds": 15,
+    "autoAdvanceDelayMs": 1200,
+    "maxLogFiles": 5
+  },
+
+  "categories": [
+    {
+      "name": "Animals",
+      "emoji": "🐾",
+      "color": "#e67e22",
+      "darkColor": "#7d3c00",
+      "description": "Wildlife & Nature"
+    },
+    {
+      "name": "Countries",
+      "emoji": "🌍",
+      "color": "#27ae60",
+      "darkColor": "#0d4f2e",
+      "description": "Geography & Nations"
+    },
+    {
+      "name": "Personalities",
+      "emoji": "👤",
+      "color": "#8e44ad",
+      "darkColor": "#4a1a6e",
+      "description": "Famous People"
+    },
+    {
+      "name": "Technology",
+      "emoji": "🤖",
+      "color": "#2980b9",
+      "darkColor": "#0d3a5c",
+      "description": "AI & Tech"
+    },
+    {
+      "name": "Mixed",
+      "emoji": "🧠",
+      "color": "#e94560",
+      "darkColor": "#6b1726",
+      "description": "General Knowledge"
+    }
+  ],
+
+  "questions": [
+    {
+      "question": "Which animal has three hearts?",
+      "answers": ["Octopus", "Shark", "Dolphin", "Whale"],
+      "correctIndex": 0,
+      "category": "Animals"
+    },
+    {
+      "question": "What is the fastest land animal?",
+      "answers": ["Cheetah", "Lion", "Horse", "Tiger"],
+      "correctIndex": 0,
+      "category": "Animals"
+    },
+    {
+      "question": "What is the capital of Germany?",
+      "answers": ["Berlin", "Munich", "Frankfurt", "Hamburg"],
+      "correctIndex": 0,
+      "category": "Countries"
+    },
+    {
+      "question": "Which country is known as the Land of the Rising Sun?",
+      "answers": ["Japan", "China", "Thailand", "South Korea"],
+      "correctIndex": 0,
+      "category": "Countries"
+    },
+    {
+      "question": "What is the capital of France?",
+      "answers": ["Berlin", "Madrid", "Paris", "Rome"],
+      "correctIndex": 2,
+      "category": "Countries"
+    },
+    {
+      "question": "What is the largest ocean on Earth?",
+      "answers": ["Atlantic", "Indian", "Arctic", "Pacific"],
+      "correctIndex": 3,
+      "category": "Countries"
+    },
+    {
+      "question": "Who developed the theory of relativity?",
+      "answers": ["Albert Einstein", "Isaac Newton", "Galileo Galilei", "Nikola Tesla"],
+      "correctIndex": 0,
+      "category": "Personalities"
+    },
+    {
+      "question": "Who is the CEO of Tesla?",
+      "answers": ["Elon Musk", "Jeff Bezos", "Bill Gates", "Sundar Pichai"],
+      "correctIndex": 0,
+      "category": "Personalities"
+    },
+    {
+      "question": "Who wrote Romeo and Juliet?",
+      "answers": ["Charles Dickens", "Mark Twain", "William Shakespeare", "Jane Austen"],
+      "correctIndex": 2,
+      "category": "Personalities"
+    },
+    {
+      "question": "Who is known as the father of computers?",
+      "answers": ["Charles Babbage", "Alan Turing", "John von Neumann", "Steve Jobs"],
+      "correctIndex": 0,
+      "category": "Personalities"
+    },
+    {
+      "question": "What does AI stand for?",
+      "answers": ["Artificial Intelligence", "Automated Interface", "Advanced Internet", "Algorithmic Input"],
+      "correctIndex": 0,
+      "category": "Technology"
+    },
+    {
+      "question": "Which company developed ChatGPT?",
+      "answers": ["OpenAI", "Google", "Microsoft", "Meta"],
+      "correctIndex": 0,
+      "category": "Technology"
+    },
+    {
+      "question": "Which planet is closest to the Sun?",
+      "answers": ["Venus", "Mercury", "Mars", "Earth"],
+      "correctIndex": 1,
+      "category": "Mixed"
+    },
+    {
+      "question": "What is 12 x 12?",
+      "answers": ["124", "144", "132", "156"],
+      "correctIndex": 1,
+      "category": "Mixed"
+    },
+    {
+      "question": "Which country has the largest population (as of recent data)?",
+      "answers": ["India", "China", "USA", "Indonesia"],
+      "correctIndex": 0,
+      "category": "Mixed"
+    }
+  ]
+}

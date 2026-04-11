@@ -3,7 +3,6 @@
 
 DataModel::DataModel(QObject *parent)
     : QObject(parent)
-    , m_userLoggedIn(false)
 {
     m_api   = new RestApi(this);
     m_cache = new QSettings("QuizMaster", "cache", this);
@@ -22,7 +21,7 @@ QVariantMap  DataModel::todoDetails()  const { return m_todoDetails; }
 // ── Cache helpers ─────────────────────────────────────────────
 QVariant DataModel::cacheGet(const QString &key) const
 {
-    QVariant val = m_cache->value(key);
+    const QVariant val{m_cache->value(key)};
     qCDebug(lcDataModel) << "Cache GET" << key
                          << (val.isValid() ? "— HIT" : "— MISS");
     return val;
@@ -39,7 +38,7 @@ void DataModel::cacheSet(const QString &key, const QVariant &val)
 void DataModel::fetchTodos()
 {
     qCInfo(lcDataModel) << "fetchTodos — checking cache";
-    QVariant cached = cacheGet("todos");
+    const QVariant cached{cacheGet("todos")};
 
     if (cached.isValid()) {
         m_todos = cached.toList();
@@ -69,31 +68,32 @@ void DataModel::fetchTodos()
 // ── fetchTodoDetails ──────────────────────────────────────────
 void DataModel::fetchTodoDetails(int id)
 {
-    qCInfo(lcDataModel) << "fetchTodoDetails — id:" << id;
-    QString  key    = "todo_" + QString::number(id);
-    QVariant cached = cacheGet(key);
+    const int32_t safeId{static_cast<int32_t>(id)};
+    qCInfo(lcDataModel) << "fetchTodoDetails — id:" << safeId;
+    const QString  key{QStringLiteral("todo_") + QString::number(safeId)};
+    const QVariant cached{cacheGet(key)};
 
     if (cached.isValid()) {
-        m_todoDetails[QString::number(id)] = cached;
+        m_todoDetails[QString::number(safeId)] = cached;
         emit todoDetailsChanged();
-        qCInfo(lcDataModel) << "fetchTodoDetails — served id" << id << "from cache";
+        qCInfo(lcDataModel) << "fetchTodoDetails — served id" << safeId << "from cache";
     }
 
-    m_api->getTodoById(id,
-        [this, id, key, cached](QVariantMap data) {
-            qCInfo(lcDataModel) << "fetchTodoDetails — network returned id" << id;
+    m_api->getTodoById(safeId,
+        [this, safeId, key, cached](QVariantMap data) {
+            qCInfo(lcDataModel) << "fetchTodoDetails — network returned id" << safeId;
             cacheSet(key, data);
-            m_todoDetails[QString::number(id)] = data;
+            m_todoDetails[QString::number(safeId)] = data;
             emit todoDetailsChanged();
         },
-        [this, id, cached](QString err) {
+        [this, safeId, cached](QString err) {
             if (!cached.isValid()) {
-                qCCritical(lcDataModel) << "fetchTodoDetails failed — id:" << id
+                qCCritical(lcDataModel) << "fetchTodoDetails failed — id:" << safeId
                                         << "error:" << err;
-                emit fetchTodoDetailsFailed(id, err);
+                emit fetchTodoDetailsFailed(static_cast<int>(safeId), err);
             } else {
                 qCWarning(lcDataModel) << "fetchTodoDetails network error (cache fallback used) — id:"
-                                       << id << err;
+                                       << safeId << err;
             }
         });
 }

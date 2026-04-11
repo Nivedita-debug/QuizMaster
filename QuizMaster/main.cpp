@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <QApplication>
 #include <FelgoApplication>
 #include <QQmlApplicationEngine>
@@ -59,7 +60,7 @@ int main(int argc, char *argv[])
 
     qCInfo(lcApp) << "QML engine loaded successfully — entering event loop";
 
-    int result = app.exec();
+    const int32_t result{app.exec()};
 
     // ── 7. Shutdown ───────────────────────────────────────────
     qCInfo(lcApp) << "Application exiting — result code:" << result;

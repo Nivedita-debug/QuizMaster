@@ -1,33 +1,32 @@
 #ifndef RESTAPI_H
 #define RESTAPI_H
 
+#include <cstdint>
+#include <functional>
 #include <QObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QVariantMap>
-#include <functional>
 
-// Mirrors RestAPI.qml
-// Handles all HTTP GET / POST calls to jsonplaceholder API
+// Handles all HTTP GET / POST calls to the jsonplaceholder API
 class RestApi : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
-    Q_PROPERTY(int maxRequestTimeout READ maxRequestTimeout
+    Q_PROPERTY(bool busy             READ busy             NOTIFY busyChanged)
+    Q_PROPERTY(int  maxRequestTimeout READ maxRequestTimeout
                WRITE setMaxRequestTimeout NOTIFY maxRequestTimeoutChanged)
 
 public:
     explicit RestApi(QObject *parent = nullptr);
 
-    bool busy()             const;
-    int  maxRequestTimeout()const;
-    void setMaxRequestTimeout(int ms);
+    [[nodiscard]] bool    busy()              const;
+    [[nodiscard]] int32_t maxRequestTimeout() const;
+    void setMaxRequestTimeout(int32_t ms);
 
-    // Public API methods — callbacks follow (success, error) pattern
     void getTodos   (std::function<void(QVariantList)> success,
                      std::function<void(QString)>      error);
 
-    void getTodoById(int id,
+    void getTodoById(int32_t id,
                      std::function<void(QVariantMap)>  success,
                      std::function<void(QString)>      error);
 
@@ -51,10 +50,11 @@ private:
 
     void setBusy(bool value);
 
-    QNetworkAccessManager *m_nam;
-    bool m_busy;
-    int  m_maxRequestTimeout;
-    const QString m_todoUrl = "https://jsonplaceholder.typicode.com/todos";
+    // m_nam is parented to 'this' — destroyed automatically by QObject destructor
+    QNetworkAccessManager *m_nam{nullptr};
+    bool                   m_busy{false};
+    int32_t                m_maxRequestTimeout{5000};
+    const QString          m_todoUrl{QStringLiteral("https://jsonplaceholder.typicode.com/todos")};
 };
 
 #endif // RESTAPI_H

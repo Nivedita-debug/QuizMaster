@@ -1,15 +1,15 @@
 #ifndef DATAMODEL_H
 #define DATAMODEL_H
 
+#include <cstdint>
 #include <QObject>
 #include <QVariantList>
 #include <QVariantMap>
 #include <QSettings>
 #include "RestApi.h"
 
-// Mirrors DataModel.qml
-// Owns all app data: todos list, todo details, login state
-// Uses RestApi for network + QSettings for local cache
+// Owns all app data: todos list, todo details, login state.
+// Uses RestApi for network requests and QSettings for local cache.
 class DataModel : public QObject
 {
     Q_OBJECT
@@ -21,12 +21,12 @@ class DataModel : public QObject
 public:
     explicit DataModel(QObject *parent = nullptr);
 
-    bool         isBusy()       const;
-    bool         userLoggedIn() const;
-    QVariantList todos()        const;
-    QVariantMap  todoDetails()  const;
+    [[nodiscard]] bool         isBusy()       const;
+    [[nodiscard]] bool         userLoggedIn() const;
+    [[nodiscard]] QVariantList todos()        const;
+    [[nodiscard]] QVariantMap  todoDetails()  const;
 
-    // Actions — called by AppLogic dispatcher
+    // Qt moc requires plain 'int' for Q_INVOKABLE parameters exposed to QML
     Q_INVOKABLE void fetchTodos();
     Q_INVOKABLE void fetchTodoDetails(int id);
     Q_INVOKABLE void storeTodo(const QVariantMap &todo);
@@ -40,25 +40,24 @@ signals:
     void todosChanged();
     void todoDetailsChanged();
 
-    // Success signals
     void todoStored(QVariantMap todo);
 
-    // Error signals
+    // Qt moc requires plain 'int' in signal signatures
     void fetchTodosFailed(QString error);
     void fetchTodoDetailsFailed(int id, QString error);
     void storeTodoFailed(QVariantMap todo, QString error);
 
 private:
-    // Cache helpers
-    QVariant    cacheGet(const QString &key)               const;
-    void        cacheSet(const QString &key, const QVariant &val);
+    [[nodiscard]] QVariant cacheGet(const QString &key) const;
+    void                   cacheSet(const QString &key, const QVariant &val);
 
-    RestApi      *m_api;
-    QSettings    *m_cache;
+    // m_api and m_cache are parented to 'this' — destroyed by QObject destructor
+    RestApi   *m_api{nullptr};
+    QSettings *m_cache{nullptr};
 
-    QVariantList  m_todos;
-    QVariantMap   m_todoDetails;
-    bool          m_userLoggedIn;
+    QVariantList m_todos{};
+    QVariantMap  m_todoDetails{};
+    bool         m_userLoggedIn{false};
 };
 
 #endif // DATAMODEL_H

@@ -10,17 +10,15 @@
 
 RestApi::RestApi(QObject *parent)
     : QObject(parent)
-    , m_busy(false)
-    , m_maxRequestTimeout(5000)
 {
     m_nam = new QNetworkAccessManager(this);
     qCInfo(lcRestApi) << "RestApi initialised — timeout:" << m_maxRequestTimeout << "ms";
 }
 
-bool RestApi::busy()              const { return m_busy; }
-int  RestApi::maxRequestTimeout() const { return m_maxRequestTimeout; }
+bool    RestApi::busy()              const { return m_busy; }
+int32_t RestApi::maxRequestTimeout() const { return m_maxRequestTimeout; }
 
-void RestApi::setMaxRequestTimeout(int ms)
+void RestApi::setMaxRequestTimeout(int32_t ms)
 {
     if (m_maxRequestTimeout != ms) {
         qCDebug(lcRestApi) << "maxRequestTimeout changed:"
@@ -47,11 +45,12 @@ void RestApi::get(const QString &url,
     qCInfo(lcRestApi) << "GET" << url;
     setBusy(true);
 
-    QUrl            qurl(url);
-    QNetworkRequest request(qurl);
-    QNetworkReply  *reply = m_nam->get(request);
+    const QUrl            qurl{url};
+    const QNetworkRequest request{qurl};
+    QNetworkReply * const reply{m_nam->get(request)};
 
-    QTimer *timer = new QTimer(this);
+    // QTimer is parented to 'this'; deleteLater() called in both branches
+    QTimer * const timer{new QTimer(this)};
     timer->setSingleShot(true);
     timer->start(m_maxRequestTimeout);
 
@@ -69,7 +68,7 @@ void RestApi::get(const QString &url,
         setBusy(false);
 
         if (reply->error() == QNetworkReply::NoError) {
-            QByteArray data = reply->readAll();
+            const QByteArray data{reply->readAll()};
             qCInfo(lcRestApi) << "GET success —" << url
                               << "| bytes received:" << data.size();
             success(data);
@@ -92,12 +91,12 @@ void RestApi::post(const QString &url,
                       << "| payload size:" << body.size() << "bytes";
     setBusy(true);
 
-    QUrl            qurl(url);
-    QNetworkRequest request(qurl);
+    const QUrl      qurl{url};
+    QNetworkRequest request{qurl};
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-    QNetworkReply  *reply = m_nam->post(request, body);
+    QNetworkReply * const reply{m_nam->post(request, body)};
 
-    QTimer *timer = new QTimer(this);
+    QTimer * const timer{new QTimer(this)};
     timer->setSingleShot(true);
     timer->start(m_maxRequestTimeout);
 
@@ -115,7 +114,7 @@ void RestApi::post(const QString &url,
         setBusy(false);
 
         if (reply->error() == QNetworkReply::NoError) {
-            QByteArray data = reply->readAll();
+            const QByteArray data{reply->readAll()};
             qCInfo(lcRestApi) << "POST success —" << url
                               << "| response size:" << data.size() << "bytes";
             success(data);
@@ -134,20 +133,20 @@ void RestApi::getTodos(std::function<void(QVariantList)> success,
 {
     get(m_todoUrl,
         [this, success](QByteArray data) {
-            QVariantList list = QJsonDocument::fromJson(data).array().toVariantList();
+            const QVariantList list{QJsonDocument::fromJson(data).array().toVariantList()};
             qCDebug(lcRestApi) << "getTodos parsed" << list.size() << "items";
             success(list);
         }, error);
 }
 
-void RestApi::getTodoById(int id,
+void RestApi::getTodoById(int32_t id,
                           std::function<void(QVariantMap)> success,
                           std::function<void(QString)>     error)
 {
     qCDebug(lcRestApi) << "getTodoById — id:" << id;
     get(m_todoUrl + "/" + QString::number(id),
         [this, id, success](QByteArray data) {
-            QVariantMap map = QJsonDocument::fromJson(data).object().toVariantMap();
+            const QVariantMap map{QJsonDocument::fromJson(data).object().toVariantMap()};
             qCDebug(lcRestApi) << "getTodoById parsed — id:" << id
                                << "title:" << map.value("title").toString();
             success(map);
@@ -159,10 +158,10 @@ void RestApi::addTodo(QVariantMap todo,
                       std::function<void(QString)>     error)
 {
     qCInfo(lcRestApi) << "addTodo —" << todo.value("title").toString();
-    QByteArray body = QJsonDocument(QJsonObject::fromVariantMap(todo)).toJson();
+    const QByteArray body{QJsonDocument(QJsonObject::fromVariantMap(todo)).toJson()};
     post(m_todoUrl, body,
          [this, success](QByteArray data) {
-             QVariantMap map = QJsonDocument::fromJson(data).object().toVariantMap();
+             const QVariantMap map{QJsonDocument::fromJson(data).object().toVariantMap()};
              qCInfo(lcRestApi) << "addTodo succeeded — server id:"
                                << map.value("id").toInt();
              success(map);
