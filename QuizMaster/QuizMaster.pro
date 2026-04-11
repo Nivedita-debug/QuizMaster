@@ -41,13 +41,17 @@ DEPLOYMENTFOLDERS += assetsFolder
 QT += network
 
 SOURCES += main.cpp \
+           Logger.cpp \
+           LogCategories.cpp \
            QuizManager.cpp \
            RestApi.cpp \
            DataModel.cpp \
            AppLogic.cpp \
            ViewHelper.cpp
 
-HEADERS += QuizManager.h \
+HEADERS += Logger.h \
+           LogCategories.h \
+           QuizManager.h \
            QuizQuestion.h \
            RestApi.h \
            DataModel.h \

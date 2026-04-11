@@ -1,15 +1,19 @@
 #include "ViewHelper.h"
+#include "LogCategories.h"
 
 ViewHelper::ViewHelper(QObject *parent)
     : QObject(parent)
-{}
+{
+    qCDebug(lcViewHelper) << "ViewHelper initialised";
+}
 
-// Mirrors ViewHelper.qml → formatTitle(todo)
-// Returns empty string if todo is invalid, otherwise "Todo {id}"
 QString ViewHelper::formatTitle(const QVariantMap &todo) const
 {
-    if (todo.isEmpty())
+    if (todo.isEmpty()) {
+        qCWarning(lcViewHelper) << "formatTitle called with empty todo map";
         return QString();
-
-    return QObject::tr("Todo") + " " + todo.value("id").toString();
+    }
+    QString title = QObject::tr("Todo") + " " + todo.value("id").toString();
+    qCDebug(lcViewHelper) << "formatTitle →" << title;
+    return title;
 }

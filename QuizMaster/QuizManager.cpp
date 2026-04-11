@@ -1,4 +1,5 @@
 #include "QuizManager.h"
+#include "LogCategories.h"
 
 QuizManager::QuizManager(QObject *parent)
     : QObject(parent)
@@ -8,6 +9,8 @@ QuizManager::QuizManager(QObject *parent)
     , m_answered(false)
     , m_selectedAnswer(-1)
 {
+    qCInfo(lcQuizManager) << "QuizManager initialising";
+
     m_countdownTimer = new QTimer(this);
     m_countdownTimer->setInterval(1000);
     connect(m_countdownTimer, &QTimer::timeout, this, &QuizManager::onTimerTick);
@@ -19,72 +22,68 @@ QuizManager::QuizManager(QObject *parent)
 
     loadQuestions();
     m_countdownTimer->start();
+
+    qCInfo(lcQuizManager) << "QuizManager ready —"
+                          << m_questions.size() << "questions loaded";
 }
 
-// ── Question bank ──────────────────────────────────────────────
+// ── Question bank ─────────────────────────────────────────────
 void QuizManager::loadQuestions()
 {
+    qCDebug(lcQuizManager) << "Loading question bank";
+
     m_questions = {
-        // ── Animals ───────────────────────────────────────────
         { "Which animal has three hearts?",
-          {"Octopus", "Shark", "Dolphin", "Whale"}, 0, "Animals" },
-
+          {"Octopus","Shark","Dolphin","Whale"}, 0, "Animals" },
         { "What is the fastest land animal?",
-          {"Cheetah", "Lion", "Horse", "Tiger"}, 0, "Animals" },
-
-        // ── Countries ─────────────────────────────────────────
+          {"Cheetah","Lion","Horse","Tiger"}, 0, "Animals" },
         { "What is the capital of Germany?",
-          {"Berlin", "Munich", "Frankfurt", "Hamburg"}, 0, "Countries" },
-
+          {"Berlin","Munich","Frankfurt","Hamburg"}, 0, "Countries" },
         { "Which country is known as the Land of the Rising Sun?",
-          {"Japan", "China", "Thailand", "South Korea"}, 0, "Countries" },
-
+          {"Japan","China","Thailand","South Korea"}, 0, "Countries" },
         { "What is the capital of France?",
-          {"Berlin", "Madrid", "Paris", "Rome"}, 2, "Countries" },
-
+          {"Berlin","Madrid","Paris","Rome"}, 2, "Countries" },
         { "What is the largest ocean on Earth?",
-          {"Atlantic", "Indian", "Arctic", "Pacific"}, 3, "Countries" },
-
-        // ── Famous Personalities ──────────────────────────────
+          {"Atlantic","Indian","Arctic","Pacific"}, 3, "Countries" },
         { "Who developed the theory of relativity?",
-          {"Albert Einstein", "Isaac Newton", "Galileo Galilei", "Nikola Tesla"}, 0, "Personalities" },
-
+          {"Albert Einstein","Isaac Newton","Galileo Galilei","Nikola Tesla"}, 0, "Personalities" },
         { "Who is the CEO of Tesla?",
-          {"Elon Musk", "Jeff Bezos", "Bill Gates", "Sundar Pichai"}, 0, "Personalities" },
-
+          {"Elon Musk","Jeff Bezos","Bill Gates","Sundar Pichai"}, 0, "Personalities" },
         { "Who wrote Romeo and Juliet?",
-          {"Charles Dickens", "Mark Twain", "William Shakespeare", "Jane Austen"}, 2, "Personalities" },
-
+          {"Charles Dickens","Mark Twain","William Shakespeare","Jane Austen"}, 2, "Personalities" },
         { "Who is known as the father of computers?",
-          {"Charles Babbage", "Alan Turing", "John von Neumann", "Steve Jobs"}, 0, "Personalities" },
-
-        // ── AI / Technology ───────────────────────────────────
+          {"Charles Babbage","Alan Turing","John von Neumann","Steve Jobs"}, 0, "Personalities" },
         { "What does AI stand for?",
-          {"Artificial Intelligence", "Automated Interface", "Advanced Internet", "Algorithmic Input"}, 0, "Technology" },
-
+          {"Artificial Intelligence","Automated Interface","Advanced Internet","Algorithmic Input"}, 0, "Technology" },
         { "Which company developed ChatGPT?",
-          {"OpenAI", "Google", "Microsoft", "Meta"}, 0, "Technology" },
-
-        // ── Mixed ─────────────────────────────────────────────
+          {"OpenAI","Google","Microsoft","Meta"}, 0, "Technology" },
         { "Which planet is closest to the Sun?",
-          {"Venus", "Mercury", "Mars", "Earth"}, 1, "Mixed" },
-
+          {"Venus","Mercury","Mars","Earth"}, 1, "Mixed" },
         { "What is 12 x 12?",
-          {"124", "144", "132", "156"}, 1, "Mixed" },
-
+          {"124","144","132","156"}, 1, "Mixed" },
         { "Which country has the largest population (as of recent data)?",
-          {"India", "China", "USA", "Indonesia"}, 0, "Mixed" }
+          {"India","China","USA","Indonesia"}, 0, "Mixed" }
     };
+
+    qCDebug(lcQuizManager) << "Question bank loaded:"
+                           << m_questions.size() << "questions";
 }
 
 // ── Timer slots ───────────────────────────────────────────────
 void QuizManager::onTimerTick()
 {
     if (m_answered) return;
+
     if (m_timeLeft > 0) {
         m_timeLeft--;
         emit timeLeftChanged();
+        qCDebug(lcQuizManager) << "Timer tick — timeLeft:"
+                               << m_timeLeft
+                               << "| question:" << m_currentIndex + 1;
     } else {
+        qCWarning(lcQuizManager) << "Time expired on question"
+                                 << m_currentIndex + 1
+                                 << "—" << m_questions[m_currentIndex].question;
         m_answered = true;
         emit answeredChanged();
         m_nextTimer->start();
@@ -98,33 +97,59 @@ void QuizManager::onNextTimerFired()
         m_selectedAnswer = -1;
         m_answered       = false;
         m_timeLeft       = 15;
+
+        qCInfo(lcQuizManager) << "Advancing to question"
+                              << m_currentIndex + 1
+                              << "| category:" << m_questions[m_currentIndex].category
+                              << "| score so far:" << m_score;
+
         emit currentIndexChanged();
         emit selectedAnswerChanged();
         emit answeredChanged();
         emit timeLeftChanged();
     } else {
+        qCInfo(lcQuizManager) << "Quiz finished — final score:"
+                              << m_score << "/" << m_questions.size()
+                              << "(" << resultMessage() << ")";
         m_countdownTimer->stop();
         emit quizFinished();
     }
 }
 
-// ── Quiz actions ──────────────────────────────────────────────
+// ── selectAnswer() ────────────────────────────────────────────
 void QuizManager::selectAnswer(int index)
 {
-    if (m_answered) return;
+    if (m_answered) {
+        qCWarning(lcQuizManager) << "selectAnswer() called but already answered — ignored";
+        return;
+    }
+
     m_selectedAnswer = index;
     m_answered       = true;
-    if (index == m_questions[m_currentIndex].correctIndex) {
+
+    bool correct = (index == m_questions[m_currentIndex].correctIndex);
+
+    qCInfo(lcQuizManager) << "Q" << (m_currentIndex + 1)
+                          << "answered — selected:" << index
+                          << "| correct index:" << m_questions[m_currentIndex].correctIndex
+                          << "| result:" << (correct ? "CORRECT" : "WRONG");
+
+    if (correct) {
         m_score++;
         emit scoreChanged();
+        qCDebug(lcQuizManager) << "Score updated to" << m_score;
     }
+
     emit selectedAnswerChanged();
     emit answeredChanged();
     m_nextTimer->start();
 }
 
+// ── resetQuiz() ───────────────────────────────────────────────
 void QuizManager::resetQuiz()
 {
+    qCInfo(lcQuizManager) << "Quiz reset — starting new session";
+
     m_countdownTimer->stop();
     m_nextTimer->stop();
     m_currentIndex   = 0;
@@ -132,15 +157,17 @@ void QuizManager::resetQuiz()
     m_timeLeft       = 15;
     m_answered       = false;
     m_selectedAnswer = -1;
+
     emit currentIndexChanged();
     emit scoreChanged();
     emit timeLeftChanged();
     emit answeredChanged();
     emit selectedAnswerChanged();
+
     m_countdownTimer->start();
 }
 
-// ── Answer colour (called from QML binding) ───────────────────
+// ── Visual helpers ────────────────────────────────────────────
 QString QuizManager::answerColor(int index) const
 {
     if (!m_answered)  return "#1e2d45";
@@ -149,7 +176,6 @@ QString QuizManager::answerColor(int index) const
     return "#1e2d45";
 }
 
-// ── Result helpers ────────────────────────────────────────────
 QString QuizManager::resultMessage() const
 {
     double pct = static_cast<double>(m_score) / m_questions.size();
@@ -168,23 +194,22 @@ QString QuizManager::resultColor() const
     return "#e74c3c";
 }
 
-// ── Category visual helpers ───────────────────────────────────
 QString QuizManager::categoryEmoji(const QString &cat) const
 {
-    if (cat == "Animals")       return "🐾";
-    if (cat == "Countries")     return "🌍";
-    if (cat == "Personalities") return "👤";
-    if (cat == "Technology")    return "🤖";
-    return "🧠";   // Mixed
+    if (cat == "Animals")       return QString::fromUtf8("\xF0\x9F\x90\xBE");
+    if (cat == "Countries")     return QString::fromUtf8("\xF0\x9F\x8C\x8D");
+    if (cat == "Personalities") return QString::fromUtf8("\xF0\x9F\x91\xA4");
+    if (cat == "Technology")    return QString::fromUtf8("\xF0\x9F\xA4\x96");
+    return QString::fromUtf8("\xF0\x9F\xA7\xA0");
 }
 
 QString QuizManager::categoryColor(const QString &cat) const
 {
-    if (cat == "Animals")       return "#e67e22";   // orange
-    if (cat == "Countries")     return "#27ae60";   // green
-    if (cat == "Personalities") return "#8e44ad";   // purple
-    if (cat == "Technology")    return "#2980b9";   // blue
-    return "#e94560";                               // red — Mixed
+    if (cat == "Animals")       return "#e67e22";
+    if (cat == "Countries")     return "#27ae60";
+    if (cat == "Personalities") return "#8e44ad";
+    if (cat == "Technology")    return "#2980b9";
+    return "#e94560";
 }
 
 QString QuizManager::categoryGradientTop(const QString &cat) const
@@ -198,14 +223,11 @@ QString QuizManager::categoryGradientTop(const QString &cat) const
 
 QString QuizManager::categoryGradientBottom(const QString &cat) const
 {
-    if (cat == "Animals")       return "#1a1a2e";
-    if (cat == "Countries")     return "#1a1a2e";
-    if (cat == "Personalities") return "#1a1a2e";
-    if (cat == "Technology")    return "#1a1a2e";
-    return "#1a1a2e";
+    Q_UNUSED(cat)
+    return "#1a1a2e";   // all categories share the same bottom colour
 }
 
-// ── Property getters ──────────────────────────────────────────
+// ── Getters ───────────────────────────────────────────────────
 int         QuizManager::currentIndex()    const { return m_currentIndex; }
 int         QuizManager::score()           const { return m_score; }
 int         QuizManager::timeLeft()        const { return m_timeLeft; }
