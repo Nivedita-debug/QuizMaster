@@ -38,7 +38,21 @@ DEPLOYMENTFOLDERS += assetsFolder
 
 
 # The .cpp file which was generated for your project. Feel free to hack it.
-SOURCES += main.cpp
+QT += network
+
+SOURCES += main.cpp \
+           QuizManager.cpp \
+           RestApi.cpp \
+           DataModel.cpp \
+           AppLogic.cpp \
+           ViewHelper.cpp
+
+HEADERS += QuizManager.h \
+           QuizQuestion.h \
+           RestApi.h \
+           DataModel.h \
+           AppLogic.h \
+           ViewHelper.h
 
 
 android {
