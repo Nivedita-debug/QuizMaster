@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<!-- quizmaster.qdoc -->
+  <title>RestApi | quizmaster-index.html 1.0.0</title>
+</head>
+<body>
+<li><a href="quizmaster-index.html">quizmaster-index.html</a></li>
+<li>RestApi</li>
+  <link rel="prev" href="quizmaster-quizmanager.html" />
+  <link rel="next" href="quizmaster-datamodel.html" />
+<p class="naviNextPrevious headerNavi">
+<a class="prevPage" href="quizmaster-quizmanager.html">QuizManager</a>
+<a class="nextPage" href="quizmaster-datamodel.html">DataModel</a>
+</p><p/>
+<div class="sidebar">
+<div class="toc">
+<h3><a name="toc">Contents</a></h3>
+<ul>
+<li class="level1"><a href="#description">Description</a></li>
+<li class="level1"><a href="#base-url">Base URL</a></li>
+<li class="level1"><a href="#properties">Properties</a></li>
+<li class="level2"><a href="#busy-bool-read-only">busy : bool [read-only]</a></li>
+<li class="level2"><a href="#maxrequesttimeout-int">maxRequestTimeout : int</a></li>
+<li class="level1"><a href="#public-methods">Public Methods</a></li>
+<li class="level2"><a href="#gettodos-success-error">getTodos(success, error)</a></li>
+<li class="level2"><a href="#gettodobyid-id-success-error">getTodoById(id, success, error)</a></li>
+<li class="level2"><a href="#addtodo-todo-success-error">addTodo(todo, success, error)</a></li>
+<li class="level1"><a href="#timeout-handling">Timeout Handling</a></li>
+<li class="level1"><a href="#signals">Signals</a></li>
+</ul>
+</div>
+<div class="sidebar-content" id="sidebar-content"></div></div>
+<h1 class="title">RestApi</h1>
+<span class="subtitle"></span>
+<!-- $$$quizmaster-restapi.html-description -->
+<div class="descr"> <a name="details"></a>
+<a name="description"></a>
+<h2 id="description">Description</h2>
+<p><code>RestApi</code> encapsulates all network I/O for the application. It communicates with the JSONPlaceholder REST API (<code>https://jsonplaceholder.typicode.com/todos</code>) and exposes three public methods that follow a <i>callback pair</i> pattern: a success callback and an error callback.</p>
+<p>Internally all requests share two private helpers (<code>get</code> and <code>post</code>) that attach a <code>QTimer</code> for timeout enforcement. The <code>busy</code> property is set to <code>true</code> for the duration of any in-flight request.</p>
+<a name="base-url"></a>
+<h2 id="base-url">Base URL</h2>
+<pre class="cpp">https:<span class="comment">//jsonplaceholder.typicode.com/todos</span></pre>
+<a name="properties"></a>
+<h2 id="properties">Properties</h2>
+<a name="busy-bool-read-only"></a>
+<h3 id="busy-bool-read-only">busy : bool [read-only]</h3>
+<p><code>true</code> while a network request is in progress. Propagated to <a href="quizmaster-datamodel.html">DataModel.isBusy</a>. <br />
+ Notifier: <code>busyChanged()</code></p>
+<a name="maxrequesttimeout-int"></a>
+<h3 id="maxrequesttimeout-int">maxRequestTimeout : int</h3>
+<p>Maximum milliseconds to wait before aborting a request. Default: <code>5000</code>. <br />
+ Notifier: <code>maxRequestTimeoutChanged()</code></p>
+<a name="public-methods"></a>
+<h2 id="public-methods">Public Methods</h2>
+<a name="gettodos-success-error"></a>
+<h3 id="gettodos-success-error">getTodos(success, error)</h3>
+<p>Issues a <code>GET</code> /todos request. On success the <code>success</code> callback receives a <code>QVariantList</code> of todo objects.</p>
+<a name="gettodobyid-id-success-error"></a>
+<h3 id="gettodobyid-id-success-error">getTodoById(id, success, error)</h3>
+<p>Issues a <code>GET</code> /todos/<i>id</i> request. On success the <code>success</code> callback receives a single <code>QVariantMap</code>.</p>
+<a name="addtodo-todo-success-error"></a>
+<h3 id="addtodo-todo-success-error">addTodo(todo, success, error)</h3>
+<p>Issues a <code>POST</code> /todos request with <i>todo</i> serialised as JSON. On success the <code>success</code> callback receives the server response as a <code>QVariantMap</code>.</p>
+<a name="timeout-handling"></a>
+<h2 id="timeout-handling">Timeout Handling</h2>
+<p>Each request creates a single-shot <code>QTimer</code>. If the timer fires before the reply finishes, <code>QNetworkReply::abort()</code> is called and the error callback is invoked with the string <code>&quot;Request timed out&quot;</code>.</p>
+<a name="signals"></a>
+<h2 id="signals">Signals</h2>
+<div class="table"><table class="generic" width="70%">
+ <thead><tr class="qt-style"><th >Signal</th><th >Emitted when</th></tr></thead>
+<tr valign="top" class="odd"><td ><code>busyChanged()</code></td><td >A request starts or completes</td></tr>
+<tr valign="top" class="even"><td ><code>maxRequestTimeoutChanged()</code></td><td ><code>setMaxRequestTimeout()</code> is called with a new value</td></tr>
+</table></div>
+</div>
+<!-- @@@quizmaster-restapi.html -->
+<p class="naviNextPrevious footerNavi">
+<a class="prevPage" href="quizmaster-quizmanager.html">QuizManager</a>
+<a class="nextPage" href="quizmaster-datamodel.html">DataModel</a>
+</p>
+</body>
+</html>

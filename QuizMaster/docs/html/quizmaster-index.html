@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<!-- quizmaster.qdoc -->
+  <title>QuizMaster â API &amp; Architecture Reference | quizmaster-index.html 1.0.0</title>
+</head>
+<body>
+<li><a href="quizmaster-index.html">quizmaster-index.html</a></li>
+<li>QuizMaster â API &amp; Architecture Reference</li>
+  <link rel="next" href="quizmaster-quizquestion.html" />
+<p class="naviNextPrevious headerNavi">
+<a class="nextPage" href="quizmaster-quizquestion.html">QuizQuestion</a>
+</p><p/>
+<div class="sidebar">
+<div class="toc">
+<h3><a name="toc">Contents</a></h3>
+<ul>
+<li class="level1"><a href="#overview">Overview</a></li>
+<li class="level1"><a href="#architecture">Architecture</a></li>
+<li class="level1"><a href="#class-index">Class Index</a></li>
+<li class="level1"><a href="#qml-file-index">QML File Index</a></li>
+</ul>
+</div>
+<div class="sidebar-content" id="sidebar-content"></div></div>
+<h1 class="title">QuizMaster â API &amp; Architecture Reference</h1>
+<span class="subtitle"></span>
+<!-- $$$quizmaster-index.html-description -->
+<div class="descr"> <a name="details"></a>
+<a name="overview"></a>
+<h2 id="overview">Overview</h2>
+<p>QuizMaster is a Felgo/Qt Quick quiz application in which all business logic is implemented in C++ and exposed to QML purely through properties, signals, and <code>Q_INVOKABLE</code> methods. The QML layer contains only layout and visual code.</p>
+<a name="architecture"></a>
+<h2 id="architecture">Architecture</h2>
+<pre class="cpp">âââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+â  QML Layer  (UI only)                               â
+â  Main<span class="operator">.</span>qml Â· HomeScreen Â· QuizScreen Â· ResultScreen  â
+ââââââââââââââââââ¬âââââââââââââââââââââââââââââââââââââ
+                 â  properties <span class="operator">/</span> <span class="keyword">signals</span> <span class="operator">/</span> invokables
+ââââââââââââââââââ¼âââââââââââââââââââââââââââââââââââââ
+â  C<span class="operator">+</span><span class="operator">+</span> Layer  (logic <span class="operator">&amp;</span> data)                          â
+â                                                     â
+â  QuizManager âââ QuizQuestion                       â
+â                                                     â
+â  AppLogic âââº DataModel âââº RestApi                 â
+â                                                     â
+â  ViewHelper  (stateless utilities)                  â
+âââââââââââââââââââââââââââââââââââââââââââââââââââââââ</pre>
+<a name="class-index"></a>
+<h2 id="class-index">Class Index</h2>
+<div class="table"><table class="generic" width="70%">
+ <thead><tr class="qt-style"><th >Class / Struct</th><th >Role</th></tr></thead>
+<tr valign="top" class="odd"><td ><a href="quizmaster-quizquestion.html">QuizQuestion</a></td><td >Plain data struct for one quiz question</td></tr>
+<tr valign="top" class="even"><td ><a href="quizmaster-quizmanager.html">QuizManager</a></td><td >Quiz engine â timer, scoring, state machine</td></tr>
+<tr valign="top" class="odd"><td ><a href="quizmaster-restapi.html">RestApi</a></td><td >HTTP GET / POST wrapper (QNetworkAccessManager)</td></tr>
+<tr valign="top" class="even"><td ><a href="quizmaster-datamodel.html">DataModel</a></td><td >Owns app data; cache (QSettings) + network (<a href="quizmaster-restapi.html">RestApi</a>)</td></tr>
+<tr valign="top" class="odd"><td ><a href="quizmaster-applogic.html">AppLogic</a></td><td >Action dispatcher between QML UI and <a href="quizmaster-datamodel.html">DataModel</a></td></tr>
+<tr valign="top" class="even"><td ><a href="quizmaster-viewhelper.html">ViewHelper</a></td><td >Stateless UI formatting utilities</td></tr>
+</table></div>
+<a name="qml-file-index"></a>
+<h2 id="qml-file-index">QML File Index</h2>
+<div class="table"><table class="generic" width="70%">
+ <thead><tr class="qt-style"><th >File</th><th >Role</th></tr></thead>
+<tr valign="top" class="odd"><td >Main.qml</td><td >App root â creates <a href="quizmaster-quizmanager.html">QuizManager</a>, NavigationStack</td></tr>
+<tr valign="top" class="even"><td >HomeScreen.qml</td><td >Welcome screen â title and Start Quiz button</td></tr>
+<tr valign="top" class="odd"><td >QuizScreen.qml</td><td >Question display, answer buttons, timer bar</td></tr>
+<tr valign="top" class="even"><td >ResultScreen.qml</td><td >Final score, result message, Play Again / Home</td></tr>
+</table></div>
+</div>
+<!-- @@@quizmaster-index.html -->
+<p class="naviNextPrevious footerNavi">
+<a class="nextPage" href="quizmaster-quizquestion.html">QuizQuestion</a>
+</p>
+</body>
+</html>

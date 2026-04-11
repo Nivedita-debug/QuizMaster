@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<!-- quizmaster.qdoc -->
+  <title>DataModel | quizmaster-index.html 1.0.0</title>
+</head>
+<body>
+<li><a href="quizmaster-index.html">quizmaster-index.html</a></li>
+<li>DataModel</li>
+  <link rel="prev" href="quizmaster-restapi.html" />
+  <link rel="next" href="quizmaster-applogic.html" />
+<p class="naviNextPrevious headerNavi">
+<a class="prevPage" href="quizmaster-restapi.html">RestApi</a>
+<a class="nextPage" href="quizmaster-applogic.html">AppLogic</a>
+</p><p/>
+<div class="sidebar">
+<div class="toc">
+<h3><a name="toc">Contents</a></h3>
+<ul>
+<li class="level1"><a href="#description">Description</a></li>
+<li class="level1"><a href="#cache-strategy">Cache Strategy</a></li>
+<li class="level1"><a href="#properties">Properties</a></li>
+<li class="level2"><a href="#isbusy-bool-read-only">isBusy : bool [read-only]</a></li>
+<li class="level2"><a href="#userloggedin-bool-read-only">userLoggedIn : bool [read-only]</a></li>
+<li class="level2"><a href="#todos-qvariantlist-read-only">todos : QVariantList [read-only]</a></li>
+<li class="level2"><a href="#tododetails-qvariantmap-read-only">todoDetails : QVariantMap [read-only]</a></li>
+<li class="level1"><a href="#invokable-methods">Invokable Methods</a></li>
+<li class="level2"><a href="#fetchtodos">fetchTodos()</a></li>
+<li class="level2"><a href="#fetchtododetails-int-id">fetchTodoDetails(int id)</a></li>
+<li class="level2"><a href="#storetodo-qvariantmap-todo">storeTodo(QVariantMap todo)</a></li>
+<li class="level2"><a href="#clearcache">clearCache()</a></li>
+<li class="level2"><a href="#login">login()</a></li>
+<li class="level2"><a href="#logout">logout()</a></li>
+<li class="level1"><a href="#success-signals">Success Signals</a></li>
+<li class="level1"><a href="#error-signals">Error Signals</a></li>
+</ul>
+</div>
+<div class="sidebar-content" id="sidebar-content"></div></div>
+<h1 class="title">DataModel</h1>
+<span class="subtitle"></span>
+<!-- $$$quizmaster-datamodel.html-description -->
+<div class="descr"> <a name="details"></a>
+<a name="description"></a>
+<h2 id="description">Description</h2>
+<p><code>DataModel</code> is the single source of truth for all application data. It uses <a href="quizmaster-restapi.html">RestApi</a> for network access and <code>QSettings</code> for persistent local caching. The cache-first strategy means data is displayed immediately from cache while a fresh network request runs in the background.</p>
+<p><code>DataModel</code> is never called directly from QML. The <a href="quizmaster-applogic.html">AppLogic</a> dispatcher mediates all interactions.</p>
+<a name="cache-strategy"></a>
+<h2 id="cache-strategy">Cache Strategy</h2>
+<ol class="1" type="1"><li>On every fetch action the cache is read first and the UI is updated immediately if a cached value exists.</li>
+<li>The network request then runs concurrently.</li>
+<li>On success the cache and model are both updated.</li>
+<li>On failure, an error signal is emitted <i>only if</i> there was no cached value to fall back on.</li>
+</ol>
+<a name="properties"></a>
+<h2 id="properties">Properties</h2>
+<a name="isbusy-bool-read-only"></a>
+<h3 id="isbusy-bool-read-only">isBusy : bool [read-only]</h3>
+<p>Forwards <a href="quizmaster-restapi.html">RestApi.busy</a>. <code>true</code> while any network request is in flight. <br />
+ Notifier: <code>isBusyChanged()</code></p>
+<a name="userloggedin-bool-read-only"></a>
+<h3 id="userloggedin-bool-read-only">userLoggedIn : bool [read-only]</h3>
+<p>Authentication state. Set by <code>login()</code> / <code>logout()</code>. <br />
+ Notifier: <code>userLoggedInChanged()</code></p>
+<a name="todos-qvariantlist-read-only"></a>
+<h3 id="todos-qvariantlist-read-only">todos : QVariantList [read-only]</h3>
+<p>Ordered list of todo objects. Each object is a <code>QVariantMap</code> with keys <code>id</code>, <code>title</code>, <code>completed</code>, <code>userId</code>. <br />
+ Notifier: <code>todosChanged()</code></p>
+<a name="tododetails-qvariantmap-read-only"></a>
+<h3 id="tododetails-qvariantmap-read-only">todoDetails : QVariantMap [read-only]</h3>
+<p>Map of <code>id â QVariantMap</code> for individually fetched todo detail records. <br />
+ Notifier: <code>todoDetailsChanged()</code></p>
+<a name="invokable-methods"></a>
+<h2 id="invokable-methods">Invokable Methods</h2>
+<a name="fetchtodos"></a>
+<h3 id="fetchtodos">fetchTodos()</h3>
+<p>Loads the full todo list. Checks cache first, then issues <a href="quizmaster-restapi.html">RestApi.getTodos()</a>.</p>
+<a name="fetchtododetails-int-id"></a>
+<h3 id="fetchtododetails-int-id">fetchTodoDetails(int id)</h3>
+<p>Loads details for the todo with the given <i>id</i>. Cache key: <code>&quot;todo_N&quot;</code>.</p>
+<a name="storetodo-qvariantmap-todo"></a>
+<h3 id="storetodo-qvariantmap-todo">storeTodo(QVariantMap todo)</h3>
+<p>Posts a new todo via <a href="quizmaster-restapi.html">RestApi.addTodo()</a>. On success, prepends the returned record to <code>todos</code> and emits <code>todoStored()</code>.</p>
+<a name="clearcache"></a>
+<h3 id="clearcache">clearCache()</h3>
+<p>Clears all keys from the <code>QSettings</code> store.</p>
+<a name="login"></a>
+<h3 id="login">login()</h3>
+<p>Sets <code>userLoggedIn</code> to <code>true</code> and emits <code>userLoggedInChanged()</code>.</p>
+<a name="logout"></a>
+<h3 id="logout">logout()</h3>
+<p>Sets <code>userLoggedIn</code> to <code>false</code> and emits <code>userLoggedInChanged()</code>.</p>
+<a name="success-signals"></a>
+<h2 id="success-signals">Success Signals</h2>
+<div class="table"><table class="generic" width="80%">
+ <thead><tr class="qt-style"><th >Signal</th><th >Argument</th><th >Meaning</th></tr></thead>
+<tr valign="top" class="odd"><td ><code>todoStored(QVariantMap todo)</code></td><td >Stored record</td><td >A new todo was successfully saved via the API.</td></tr>
+</table></div>
+<a name="error-signals"></a>
+<h2 id="error-signals">Error Signals</h2>
+<div class="table"><table class="generic" width="80%">
+ <thead><tr class="qt-style"><th >Signal</th><th >Arguments</th><th >Meaning</th></tr></thead>
+<tr valign="top" class="odd"><td ><code>fetchTodosFailed(QString error)</code></td><td >Error message</td><td >Failed to load todos and no cache exists.</td></tr>
+<tr valign="top" class="even"><td ><code>fetchTodoDetailsFailed(int id, QString)</code></td><td >ID + error message</td><td >Failed to load detail for <i>id</i> and no cache exists.</td></tr>
+<tr valign="top" class="odd"><td ><code>storeTodoFailed(QVariantMap, QString)</code></td><td >Todo + error</td><td >POST request failed.</td></tr>
+</table></div>
+</div>
+<!-- @@@quizmaster-datamodel.html -->
+<p class="naviNextPrevious footerNavi">
+<a class="prevPage" href="quizmaster-restapi.html">RestApi</a>
+<a class="nextPage" href="quizmaster-applogic.html">AppLogic</a>
+</p>
+</body>
+</html>

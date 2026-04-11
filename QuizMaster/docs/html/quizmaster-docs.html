@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuizMaster — API & Architecture Reference</title>
+<style>
+/* ── Reset & base ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px; line-height: 1.7;
+  background: #f5f6fa; color: #2d2d2d;
+}
+a { color: #0078d7; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Layout ────────────────────────────────────────────────── */
+.wrapper { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ───────────────────────────────────────────────── */
+nav {
+  width: 260px; min-width: 260px;
+  background: #1a1a2e; color: #cdd0d6;
+  padding: 0; position: sticky; top: 0;
+  height: 100vh; overflow-y: auto;
+}
+.nav-brand {
+  background: #e94560; color: #fff;
+  padding: 20px 24px; font-size: 18px; font-weight: 700;
+  letter-spacing: .3px;
+}
+.nav-brand span { display: block; font-size: 11px; font-weight: 400;
+  opacity: .8; margin-top: 2px; letter-spacing: .5px; }
+nav ul { list-style: none; padding: 12px 0; }
+nav ul li a {
+  display: block; padding: 9px 24px;
+  color: #a8b2c1; font-size: 13.5px; transition: all .15s;
+}
+nav ul li a:hover, nav ul li a.active {
+  color: #fff; background: rgba(255,255,255,.07);
+  text-decoration: none; border-left: 3px solid #e94560;
+  padding-left: 21px;
+}
+.nav-section {
+  font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase;
+  color: #4a5568; padding: 16px 24px 4px; font-weight: 600;
+}
+
+/* ── Main content ──────────────────────────────────────────── */
+main { flex: 1; padding: 0 48px 80px; max-width: 900px; }
+
+/* ── Page sections (anchors) ───────────────────────────────── */
+.doc-page { padding-top: 56px; }
+.doc-page + .doc-page {
+  border-top: 2px solid #e2e8f0; margin-top: 20px;
+}
+
+/* ── Headings ──────────────────────────────────────────────── */
+h1.page-title {
+  font-size: 30px; font-weight: 700; color: #1a1a2e;
+  margin-bottom: 6px; padding-bottom: 12px;
+  border-bottom: 3px solid #e94560; display: inline-block;
+}
+.page-brief {
+  color: #555; font-size: 15px; margin: 8px 0 28px;
+  font-style: italic;
+}
+h2 { font-size: 19px; color: #1a1a2e; margin: 32px 0 10px;
+  padding-bottom: 5px; border-bottom: 1px solid #dde3ec; }
+h3 { font-size: 15.5px; color: #2c3e50; margin: 20px 0 8px; font-weight: 600; }
+
+/* ── Paragraphs & lists ────────────────────────────────────── */
+p { margin-bottom: 12px; }
+ul, ol { margin: 8px 0 14px 22px; }
+li { margin-bottom: 4px; }
+
+/* ── Code ──────────────────────────────────────────────────── */
+code {
+  background: #eef2f7; border: 1px solid #dde3ec;
+  border-radius: 4px; padding: 1px 6px;
+  font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+  font-size: 13px; color: #c0392b;
+}
+pre {
+  background: #1e2a3a; color: #cdd9e5;
+  border-radius: 8px; padding: 20px 24px;
+  overflow-x: auto; margin: 14px 0 20px;
+  font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+  font-size: 13px; line-height: 1.6;
+  border-left: 4px solid #e94560;
+}
+pre code { background: none; border: none; color: inherit;
+  padding: 0; font-size: inherit; }
+
+/* ── Tables ────────────────────────────────────────────────── */
+.doc-table { width: 100%; border-collapse: collapse; margin: 14px 0 22px; }
+.doc-table th {
+  background: #1a1a2e; color: #fff;
+  padding: 10px 14px; text-align: left;
+  font-size: 13px; font-weight: 600; letter-spacing: .3px;
+}
+.doc-table td { padding: 9px 14px; border-bottom: 1px solid #e8ecf2; font-size: 14px; }
+.doc-table tr:nth-child(even) td { background: #f9fafc; }
+.doc-table tr:hover td { background: #eef3fb; }
+.doc-table td code { font-size: 12.5px; }
+
+/* ── Note / tip boxes ──────────────────────────────────────── */
+.note {
+  background: #fff8e1; border-left: 4px solid #f39c12;
+  border-radius: 0 6px 6px 0; padding: 12px 16px;
+  margin: 14px 0; font-size: 14px;
+}
+.note strong { color: #b7770d; }
+
+/* ── Architecture diagram ──────────────────────────────────── */
+.arch-box {
+  background: #1e2a3a; color: #cdd9e5;
+  border-radius: 10px; padding: 22px 28px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 13px; line-height: 1.8;
+  border: 1px solid #2d4060; margin: 16px 0 24px;
+  white-space: pre;
+}
+
+/* ── Badge pills ───────────────────────────────────────────── */
+.badge {
+  display: inline-block; padding: 2px 9px;
+  border-radius: 12px; font-size: 11.5px; font-weight: 600;
+  margin-left: 8px; vertical-align: middle;
+}
+.badge-readonly  { background:#dff0d8; color:#3c763d; }
+.badge-constant  { background:#d9edf7; color:#31708f; }
+.badge-invokable { background:#f2dede; color:#a94442; }
+.badge-signal    { background:#fcf8e3; color:#8a6d3b; }
+
+/* ── Top header bar ────────────────────────────────────────── */
+.topbar {
+  background: #fff; border-bottom: 1px solid #e2e8f0;
+  padding: 0 48px; height: 52px; display: flex;
+  align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 10;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.topbar-version { font-size: 12px; color: #888; }
+
+/* ── Footer ────────────────────────────────────────────────── */
+footer {
+  text-align: center; color: #999; font-size: 12.5px;
+  padding: 32px 48px; border-top: 1px solid #e2e8f0;
+  margin-top: 40px;
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+<!-- ══════════════════════════════════════════════════════════
+     SIDEBAR NAVIGATION
+═══════════════════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-brand">
+    QuizMaster
+    <span>API &amp; Architecture Reference</span>
+  </div>
+  <ul>
+    <li><div class="nav-section">Overview</div></li>
+    <li><a href="#index">Introduction</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+
+    <li><div class="nav-section">C++ Classes</div></li>
+    <li><a href="#quizquestion">QuizQuestion</a></li>
+    <li><a href="#quizmanager">QuizManager</a></li>
+    <li><a href="#restapi">RestApi</a></li>
+    <li><a href="#datamodel">DataModel</a></li>
+    <li><a href="#applogic">AppLogic</a></li>
+    <li><a href="#viewhelper">ViewHelper</a></li>
+
+    <li><div class="nav-section">QML Files</div></li>
+    <li><a href="#qml-main">Main.qml</a></li>
+    <li><a href="#qml-home">HomeScreen.qml</a></li>
+    <li><a href="#qml-quiz">QuizScreen.qml</a></li>
+    <li><a href="#qml-result">ResultScreen.qml</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════════════════ -->
+<div style="flex:1; display:flex; flex-direction:column;">
+
+<div class="topbar">
+  <span style="font-weight:600; color:#1a1a2e;">QuizMaster Docs</span>
+  <span class="topbar-version">v1.0.0 &nbsp;·&nbsp; Qt 5.15.2 &nbsp;·&nbsp; Felgo 3.0</span>
+</div>
+
+<main>
+
+<!-- ════════════════════════════════════════════════════════
+     INDEX / INTRO
+═══════════════════════════════════════════════════════════ -->
+<section class="doc-page" id="index">
+  <h1 class="page-title">QuizMaster — API &amp; Architecture Reference</h1>
+  <p class="page-brief">Generated from <code>quizmaster.qdoc</code> · QDoc 5.15.2</p>
+
+  <p>QuizMaster is a Felgo / Qt Quick quiz application. All business logic is
+  implemented in <strong>C++</strong> and exposed to QML through properties,
+  signals, and <code>Q_INVOKABLE</code> methods. The QML layer contains only
+  layout and visual code — zero logic.</p>
+
+  <h2 id="architecture">Architecture</h2>
+  <div class="arch-box">┌─────────────────────────────────────────────────────┐
+│  QML Layer  (UI only)                               │
+│  Main.qml · HomeScreen · QuizScreen · ResultScreen  │
+└────────────────┬────────────────────────────────────┘
+                 │  properties / signals / invokables
+┌────────────────▼────────────────────────────────────┐
+│  C++ Layer  (logic &amp; data)                          │
+│                                                     │
+│  QuizManager ◄── QuizQuestion                       │
+│                                                     │
+│  AppLogic ──► DataModel ──► RestApi                 │
+│                                                     │
+│  ViewHelper  (stateless utilities)                  │
+└─────────────────────────────────────────────────────┘</div>
+
+  <h2>Class Index</h2>
+  <table class="doc-table">
+    <thead><tr><th>Class / Struct</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#quizquestion"><code>QuizQuestion</code></a></td><td>Plain data struct for one quiz question</td></tr>
+      <tr><td><a href="#quizmanager"><code>QuizManager</code></a></td><td>Quiz engine — timer, scoring, state machine</td></tr>
+      <tr><td><a href="#restapi"><code>RestApi</code></a></td><td>HTTP GET / POST wrapper (QNetworkAccessManager)</td></tr>
+      <tr><td><a href="#datamodel"><code>DataModel</code></a></td><td>Owns app data; cache (QSettings) + network (RestApi)</td></tr>
+      <tr><td><a href="#applogic"><code>AppLogic</code></a></td><td>Action dispatcher between QML UI and DataModel</td></tr>
+      <tr><td><a href="#viewhelper"><code>ViewHelper</code></a></td><td>Stateless UI formatting utilities</td></tr>
+    </tbody>
+  </table>
+
+  <h2>QML File Index</h2>
+  <table class="doc-table">
+    <thead><tr><th>File</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#qml-main"><code>Main.qml</code></a></td><td>App root — creates QuizManager, NavigationStack</td></tr>
+      <tr><td><a href="#qml-home"><code>HomeScreen.qml</code></a></td><td>Welcome screen — title and Start Quiz button</td></tr>
+      <tr><td><a href="#qml-quiz"><code>QuizScreen.qml</code></a></td><td>Question display, answer buttons, countdown timer bar</td></tr>
+      <tr><td><a href="#qml-result"><code>ResultScreen.qml</code></a></td><td>Final score, result message, Play Again / Home</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     QuizQuestion
+═══════════════════════════════════════════════════════════ -->
+<section class="doc-page" id="quizquestion">
+  <h1 class="page-title">QuizQuestion</h1>
+  <p class="page-brief">A plain data container that represents one quiz question.</p>
+
+  <p><code>QuizQuestion</code> is a simple C++ <code>struct</code> with no logic.
+  It is used exclusively by <a href="#quizmanager">QuizManager</a> to store the
+  question bank loaded at startup.</p>
+
+  <h2>Members</h2>
+  <table class="doc-table">
+    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>question</code></td><td><code>QString</code></td><td>Full text of the question displayed to the user.</td></tr>
+      <tr><td><code>answers</code></td><td><code>QStringList</code></td><td>Exactly four answer strings shown as selectable buttons.</td></tr>
+      <tr><td><code>correctIndex</code></td><td><code>int</code></td><td>Zero-based index into <code>answers</code> that identifies the correct choice.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Example</h2>
+<pre><code>QuizQuestion q;
+q.question     = "Which animal has three hearts?";
+q.answers      = {"Octopus", "Shark", "Dolphin", "Whale"};
+q.correctIndex = 0;   // "Octopus"</code></pre>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     QuizManager
+═══════════════════════════════════════════════════════════ -->
+<section class="doc-page" id="quizmanager">
+  <h1 class="page-title">QuizManager</h1>
+  <p class="page-brief">The core quiz engine — manages timer, scoring, question sequencing, and answer evaluation.</p>
+
+  <p><code>QuizManager</code> is the central <code>QObject</code> of the application.
+  It owns the full question bank (15 questions across five categories), runs two
+  internal <code>QTimer</code> instances, and exposes all quiz state to QML through
+  <code>Q_PROPERTY</code> and <code>Q_INVOKABLE</code>.</p>
+
+  <h2>Internal Timers</h2>
+  <table class="doc-table">
+    <thead><tr><th>Timer</th><th>Interval</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>m_countdownTimer</code></td><td>1 000 ms</td><td>Decrements <code>timeLeft</code> every second; when it reaches 0 the question is auto-answered.</td></tr>
+      <tr><td><code>m_nextTimer</code></td><td>1 200 ms</td><td>Single-shot delay between answer reveal and advancing to the next question.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Question Bank (15 Questions)</h2>
+  <table class="doc-table">
+    <thead><tr><th>Category</th><th>Count</th></tr></thead>
+    <tbody>
+      <tr><td>Animals</td><td>2</td></tr>
+      <tr><td>Countries</td><td>2</td></tr>
+      <tr><td>Famous Personalities</td><td>2</td></tr>
+      <tr><td>AI / Technology</td><td>2</td></tr>
+      <tr><td>Mixed Advanced</td><td>2</td></tr>
+      <tr><td>Original General Knowledge</td><td>5</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Properties</h2>
+  <table class="doc-table">
+    <thead><tr><th>Property</th><th>Type</th><th>Notifier</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>currentIndex</code> <span class="badge badge-readonly">read-only</span></td><td><code>int</code></td><td><code>currentIndexChanged()</code></td><td>Zero-based index of the question currently displayed.</td></tr>
+      <tr><td><code>score</code> <span class="badge badge-readonly">read-only</span></td><td><code>int</code></td><td><code>scoreChanged()</code></td><td>Running count of correctly answered questions.</td></tr>
+      <tr><td><code>timeLeft</code> <span class="badge badge-readonly">read-only</span></td><td><code>int</code></td><td><code>timeLeftChanged()</code></td><td>Seconds remaining on the countdown (0–15).</td></tr>
+      <tr><td><code>answered</code> <span class="badge badge-readonly">read-only</span></td><td><code>bool</code></td><td><code>answeredChanged()</code></td><td><code>true</code> once the player selects an answer or time expires.</td></tr>
+      <tr><td><code>selectedAnswer</code> <span class="badge badge-readonly">read-only</span></td><td><code>int</code></td><td><code>selectedAnswerChanged()</code></td><td>Index of the tapped answer button, or <code>-1</code> if none yet.</td></tr>
+      <tr><td><code>totalQuestions</code> <span class="badge badge-constant">constant</span></td><td><code>int</code></td><td>—</td><td>Total questions in the bank. Does not change at runtime.</td></tr>
+      <tr><td><code>currentQuestion</code> <span class="badge badge-readonly">read-only</span></td><td><code>QString</code></td><td><code>currentIndexChanged()</code></td><td>Full text of the question at <code>currentIndex</code>.</td></tr>
+      <tr><td><code>currentAnswers</code> <span class="badge badge-readonly">read-only</span></td><td><code>QStringList</code></td><td><code>currentIndexChanged()</code></td><td>The four answer strings for the current question.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Invokable Methods</h2>
+
+  <h3><code>selectAnswer(int index)</code> <span class="badge badge-invokable">Q_INVOKABLE</span></h3>
+  <p>Records the player's choice. If <code>answered</code> is already <code>true</code> the call is ignored. Otherwise:</p>
+  <ol>
+    <li>Sets <code>selectedAnswer</code> and <code>answered</code>.</li>
+    <li>Increments <code>score</code> if <code>index</code> matches the correct answer.</li>
+    <li>Starts <code>m_nextTimer</code> to auto-advance after 1.2 s.</li>
+  </ol>
+
+  <h3><code>resetQuiz()</code> <span class="badge badge-invokable">Q_INVOKABLE</span></h3>
+  <p>Resets all mutable state to initial values and restarts <code>m_countdownTimer</code>. Called from <code>HomeScreen.qml</code> before starting a new game.</p>
+
+  <h3><code>answerColor(int index) → QString</code> <span class="badge badge-invokable">Q_INVOKABLE</span></h3>
+  <p>Returns a hex colour string used to highlight answer buttons after an answer is given.</p>
+  <table class="doc-table">
+    <thead><tr><th>Condition</th><th>Return value</th></tr></thead>
+    <tbody>
+      <tr><td>Not yet answered</td><td><code>#16213e</code> (dark blue)</td></tr>
+      <tr><td><code>index == correctIndex</code></td><td><code>#27ae60</code> (green)</td></tr>
+      <tr><td><code>index == selectedAnswer</code> (wrong)</td><td><code>#e74c3c</code> (red)</td></tr>
+      <tr><td>Any other button</td><td><code>#16213e</code> (dark blue)</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Note:</strong> QML bindings must reference <code>quizManager.answered</code> or
+  <code>quizManager.selectedAnswer</code> in the same expression so the binding engine
+  re-evaluates the call when either property changes.</div>
+
+  <h3><code>resultMessage() → QString</code> <span class="badge badge-invokable">Q_INVOKABLE</span></h3>
+  <table class="doc-table">
+    <thead><tr><th>Score %</th><th>Message</th></tr></thead>
+    <tbody>
+      <tr><td>100 %</td><td>"Perfect Score!"</td></tr>
+      <tr><td>≥ 80 %</td><td>"Excellent!"</td></tr>
+      <tr><td>≥ 60 %</td><td>"Good Job!"</td></tr>
+      <tr><td>≥ 40 %</td><td>"Keep Practicing!"</td></tr>
+      <tr><td>&lt; 40 %</td><td>"Better Luck Next Time!"</td></tr>
+    </tbody>
+  </table>
+
+  <h3><code>resultColor() → QString</code> <span class="badge badge-invokable">Q_INVOKABLE</span></h3>
+  <table class="doc-table">
+    <thead><tr><th>Score %</th><th>Colour</th></tr></thead>
+    <tbody>
+      <tr><td>≥ 80 %</td><td><code>#27ae60</code> (green)</td></tr>
+      <tr><td>≥ 50 %</td><td><code>#f39c12</code> (orange)</td></tr>
+      <tr><td>&lt; 50 %</td><td><code>#e74c3c</code> (red)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Signals</h2>
+  <table class="doc-table">
+    <thead><tr><th>Signal</th><th>Emitted when</th></tr></thead>
+    <tbody>
+      <tr><td><code>currentIndexChanged()</code> <span class="badge badge-signal">signal</span></td><td>Question index advances to next question.</td></tr>
+      <tr><td><code>scoreChanged()</code> <span class="badge badge-signal">signal</span></td><td>Player selects a correct answer.</td></tr>
+      <tr><td><code>timeLeftChanged()</code> <span class="badge badge-signal">signal</span></td><td>Countdown timer ticks (every 1 s).</td></tr>
+      <tr><td><code>answeredChanged()</code> <span class="badge badge-signal">signal</span></td><td>Player taps an answer or timer expires.</td></tr>
+      <tr><td><code>selectedAnswerChanged()</code> <span class="badge badge-signal">signal</span></td><td>Player taps an answer button.</td></tr>
+      <tr><td><code>quizFinished()</code> <span class="badge badge-signal">signal</span></td><td>All questions answered — navigate to ResultScreen.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>QML Registration</h2>
+<pre><code>// main.cpp
+qmlRegisterType&lt;QuizManager&gt;("QuizApp", 1, 0, "QuizManager");
+
+// Main.qml
+import QuizApp 1.0
+App {
+    QuizManager { id: quizManager }
+    NavigationStack { id: navStack; initialPage: HomeScreen {} }
+}
+
+// QuizScreen.qml — reactive colour binding
+color: (quizManager.answered || quizManager.selectedAnswer >= 0)
+       ? quizManager.answerColor(index)
+       : "#16213e"</code></pre>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     RestApi
+═══════════════════════════════════════════════════════════ -->
+<section class="doc-page" id="restapi">
+  <h1 class="page-title">RestApi</h1>
+  <p class="page-brief">HTTP network layer — wraps QNetworkAccessManager for GET and POST requests.</p>
+
+  <p><code>RestApi</code> encapsulates all network I/O. It communicates with the
+  JSONPlaceholder REST API and exposes three public methods following a
+  <em>callback pair</em> pattern: a success callback and an error callback.
+  All requests have configurable timeout enforcement via <code>QTimer</code>.</p>
+
+  <h2>Base URL</h2>
+<pre><code>https://jsonplaceholder.typicode.com/todos</code></pre>
+
+  <h2>Properties</h2>
+  <table class="doc-table">
+    <thead><tr><th>Property</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>busy</code> <span class="badge badge-readonly">read-only</span></td><td><code>bool</code></td><td><code>true</code> while a network request is in progress. Propagated to <code>DataModel.isBusy</code>.</td></tr>
+      <tr><td><code>maxRequestTimeout</code></td><td><code>int</code></td><td>Maximum milliseconds to wait before aborting. Default: <code>5000</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Public Methods</h2>
+  <table class="doc-table">
+    <thead><tr><th>Method</th><th>HTTP</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>getTodos(success, error)</code></td><td><code>GET /todos</code></td><td>Fetches the full todo list. Success callback receives <code>QVariantList</code>.</td></tr>
+      <tr><td><code>getTodoById(id, success, error)</code></td><td><code>GET /todos/{id}</code></td><td>Fetches one item. Success callback receives <code>QVariantMap</code>.</td></tr>
+      <tr><td><code>addTodo(todo, success, error)</code></td><td><code>POST /todos</code></td><td>Creates a new todo. Success callback receives server response as <code>QVariantMap</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Timeout Handling</h2>
+  <p>Each request creates a single-shot <code>QTimer</code>. If the timer fires before
+  the reply finishes, <code>QNetworkReply::abort()</code> is called and the error
+  callback receives <code>"Request timed out"</code>.</p>
+
+  <h2>Signals</h2>
+  <table class="doc-table">
+    <thead><tr><th>Signal</th><th>Emitted when</th></tr></thead>
+    <tbody>
+      <tr><td><code>busyChanged()</code> <span class="badge badge-signal">signal</span></td><td>A request starts or completes.</td></tr>
+      <tr><td><code>maxRequestTimeoutChanged()</code> <span class="badge badge-signal">signal</span></td><td><code>setMaxRequestTimeout()</code> is called with a new value.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     DataModel
+═══════════════════════════════════════════════════════════ -->
+<section class="doc-page" id="datamodel">
+  <h1 class="page-title">DataModel</h1>
+  <p class="page-brief">Central data store — owns todos, todo details, login state, and the local cache.</p>
+
+  <p><code>DataModel</code> is the single source of truth for all application data.
+  It uses <a href="#restapi">RestApi</a> for network access and <code>QSettings</code>
+  for persistent local caching. <code>DataModel</code> is never called directly from QML —
+  the <a href="#applogic">AppLogic</a> dispatcher mediates all interactions.</p>
+
+  <h2>Cache Strategy</h2>
+  <ol>
+    <li>On every fetch action the cache is read first and the UI is updated immediately.</li>
+    <li>The network request then runs concurrently.</li>
+    <li>On success the cache and model are both updated.</li>
+    <li>On failure, an error signal is emitted <em>only if</em> there was no cached value.</li>
+  </ol>
+
+  <h2>Properties</h2>
+  <table class="doc-table">
+    <thead><tr><th>Property</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>isBusy</code> <span class="badge badge-readonly">read-only</span></td><td><code>bool</code></td><td>Forwards <code>RestApi.busy</code>. <code>true</code> while any request is in flight.</td></tr>
+      <tr><td><code>userLoggedIn</code> <span class="badge badge-readonly">read-only</span></td><td><code>bool</code></td><td>Authentication state. Set by <code>login()</code> / <code>logout()</code>.</td></tr>
+      <tr><td><code>todos</code> <span class="badge badge-readonly">read-only</span></td><td><code>QVariantList</code></td><td>Ordered list of todo objects (keys: <code>id</code>, <code>title</code>, <code>completed</code>, <code>userId</code>).</td></tr>
+      <tr><td><code>todoDetails</code> <span class="badge badge-readonly">read-only</span></td><td><code>QVariantMap</code></td><td>Map of <code>id → QVariantMap</code> for individually fetched detail records.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Invokable Methods</h2>
+  <table class="doc-table">
+    <thead><tr><th>Method</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>fetchTodos()</code></td><td>Loads full todo list. Checks cache first, then calls <code>RestApi.getTodos()</code>.</td></tr>
+      <tr><td><code>fetchTodoDetails(int id)</code></td><td>Loads details for the todo with given <code>id</code>. Cache key: <code>"todo_N"</code>.</td></tr>
+      <tr><td><code>storeTodo(QVariantMap)</code></td><td>Posts a new todo via <code>RestApi.addTodo()</code>. On success prepends to <code>todos</code> and emits <code>todoStored()</code>.</td></tr>
+      <tr><td><code>clearCache()</code></td><td>Clears all keys from the <code>QSettings</code> store.</td></tr>
+      <tr><td><code>login()</code></td><td>Sets <code>userLoggedIn</code> to <code>true</code>.</td></tr>
+      <tr><td><code>logout()</code></td><td>Sets <code>userLoggedIn</code> to <code>false</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Signals</h2>
+  <table class="doc-table">
+    <thead><tr><th>Signal</th><th>Type</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>todoStored(QVariantMap)</code> <span class="badge badge-signal">success</span></td><td>Stored record</td><td>New todo successfully saved via API.</td></tr>
+      <tr><td><code>fetchTodosFailed(QString)</code> <span class="badge badge-signal">error</span></td><td>Error message</td><td>Failed to load todos and no cache exists.</td></tr>
+      <tr><td><code>fetchTodoDetailsFailed(int, QString)</code> <span class="badge badge-signal">error</span></td><td>ID + error</td><td>Failed to load detail and no cache exists.</td></tr>
+      <tr><td><code>storeTodoFailed(QVariantMap, QString)</code> <span class="badge badge-signal">error</span></td><td>Todo + error</td><td>POST request failed.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     AppLogic
+═══════════════════════════════════════════════════════════ -->
+<section class="doc-page" id="applogic">
+  <h1 class="page-title">AppLogic</h1>
+  <p class="page-brief">Action dispatcher — the single entry point from QML into the data layer.</p>
+
+  <p><code>AppLogic</code> implements the <em>dispatcher pattern</em> from the Felgo app
+  architecture. QML calls methods on <code>AppLogic</code>; <code>AppLogic</code> validates
+  or transforms input and delegates to <a href="#datamodel">DataModel</a>. This ensures
+  QML never touches <code>DataModel</code> directly.</p>
+
+  <h2>Setup</h2>
+<pre><code>// main.cpp
+DataModel dataModel;
+AppLogic  appLogic;
+appLogic.setDataModel(&amp;dataModel);
+
+engine.rootContext()->setContextProperty("dataModel",  &amp;dataModel);
+engine.rootContext()->setContextProperty("appLogic",   &amp;appLogic);</code></pre>
+
+  <h2>Invokable Methods</h2>
+  <table class="doc-table">
+    <thead><tr><th>Method</th><th>Delegates to</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>fetchTodos()</code></td><td><code>DataModel.fetchTodos()</code></td><td>—</td></tr>
+      <tr><td><code>fetchTodoDetails(int id)</code></td><td><code>DataModel.fetchTodoDetails()</code></td><td>—</td></tr>
+      <tr><td><code>fetchDraftTodos()</code></td><td><code>DataModel.fetchTodos()</code></td><td>Draft todos share the same storage.</td></tr>
+      <tr><td><code>storeTodo(QVariantMap)</code></td><td><code>DataModel.storeTodo()</code></td><td>—</td></tr>
+      <tr><td><code>clearCache()</code></td><td><code>DataModel.clearCache()</code></td><td>—</td></tr>
+      <tr><td><code>login(username, password)</code></td><td><code>DataModel.login()</code></td><td>Extend here for real auth validation.</td></tr>
+      <tr><td><code>logout()</code></td><td><code>DataModel.logout()</code></td><td>—</td></tr>
+      <tr><td><code>addTodo(QString title)</code></td><td><code>storeTodo(draft)</code></td><td>Builds draft map then calls <code>storeTodo()</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>QML Usage</h2>
+<pre><code>// Fetch on app start
+Component.onCompleted: appLogic.fetchTodos()
+
+// Add a new item
+appLogic.addTodo("Buy groceries")</code></pre>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     ViewHelper
+═══════════════════════════════════════════════════════════ -->
+<section class="doc-page" id="viewhelper">
+  <h1 class="page-title">ViewHelper</h1>
+  <p class="page-brief">Stateless utility class — formats data for display in the QML UI.</p>
+
+  <p><code>ViewHelper</code> contains pure formatting functions with no side effects
+  and no internal state. Additional display-formatting functions should be added
+  here rather than in QML files, keeping all formatting logic in C++ and fully
+  diffable via git.</p>
+
+  <h2>Invokable Methods</h2>
+
+  <h3><code>formatTitle(QVariantMap todo) → QString</code> <span class="badge badge-invokable">Q_INVOKABLE</span></h3>
+  <table class="doc-table">
+    <thead><tr><th>Input</th><th>Return value</th></tr></thead>
+    <tbody>
+      <tr><td>Empty / null map</td><td><code>""</code> (empty string)</td></tr>
+      <tr><td>Valid todo with id 5</td><td><code>"Todo 5"</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>QML Usage</h2>
+<pre><code>AppText {
+    text: viewHelper.formatTitle(todo)
+}</code></pre>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     QML FILES
+═══════════════════════════════════════════════════════════ -->
+<section class="doc-page" id="qml-main">
+  <h1 class="page-title">Main.qml</h1>
+  <p class="page-brief">App root — creates the shared QuizManager instance and the NavigationStack.</p>
+  <table class="doc-table">
+    <thead><tr><th>Component</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>QuizManager { id: quizManager }</code></td><td>Single instance shared by all 3 screens via QML parent scope.</td></tr>
+      <tr><td><code>NavigationStack { id: navStack }</code></td><td>Manages push / pop screen navigation.</td></tr>
+      <tr><td><code>initialPage: HomeScreen {}</code></td><td>App always starts at the Home screen.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="doc-page" id="qml-home">
+  <h1 class="page-title">HomeScreen.qml</h1>
+  <p class="page-brief">Welcome screen — UI only, no logic.</p>
+  <table class="doc-table">
+    <thead><tr><th>Element</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>Red <code>Q</code> icon rectangle</td><td>Visual branding.</td></tr>
+      <tr><td>"QuizMaster" title</td><td>App name display.</td></tr>
+      <tr><td>"Test your knowledge!" subtitle</td><td>Descriptive tagline.</td></tr>
+      <tr><td><strong>Start Quiz</strong> button</td><td>Calls <code>quizManager.resetQuiz()</code> then pushes <code>QuizScreen</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="doc-page" id="qml-quiz">
+  <h1 class="page-title">QuizScreen.qml</h1>
+  <p class="page-brief">Main quiz screen — displays each question and reads all state from QuizManager.</p>
+  <table class="doc-table">
+    <thead><tr><th>Element</th><th>Bound to C++</th></tr></thead>
+    <tbody>
+      <tr><td>Progress label <code>1 / 15</code></td><td><code>quizManager.currentIndex</code>, <code>quizManager.totalQuestions</code></td></tr>
+      <tr><td>Score label</td><td><code>quizManager.score</code></td></tr>
+      <tr><td>Countdown timer bar</td><td><code>quizManager.timeLeft</code> — green → red as time runs out</td></tr>
+      <tr><td>Question text</td><td><code>quizManager.currentQuestion</code></td></tr>
+      <tr><td>Answer buttons (×4)</td><td><code>quizManager.currentAnswers</code> via <code>Repeater</code></td></tr>
+      <tr><td>Answer highlight colour</td><td><code>quizManager.answerColor(index)</code> re-evaluated when <code>answered</code> or <code>selectedAnswer</code> changes</td></tr>
+      <tr><td>Tap answer</td><td>Calls <code>quizManager.selectAnswer(index)</code></td></tr>
+      <tr><td><code>Connections</code> block</td><td>Listens for <code>quizManager.quizFinished</code> → pushes <code>ResultScreen</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="doc-page" id="qml-result">
+  <h1 class="page-title">ResultScreen.qml</h1>
+  <p class="page-brief">Final results screen — reads all result data from QuizManager, no calculations.</p>
+  <table class="doc-table">
+    <thead><tr><th>Element</th><th>Bound to C++</th></tr></thead>
+    <tbody>
+      <tr><td>Score circle</td><td><code>quizManager.score</code> / <code>quizManager.totalQuestions</code></td></tr>
+      <tr><td>Circle colour</td><td><code>quizManager.resultColor()</code></td></tr>
+      <tr><td>Result message</td><td><code>quizManager.resultMessage()</code></td></tr>
+      <tr><td><strong>Play Again</strong> button</td><td><code>navStack.popAllExceptFirst()</code> then push <code>QuizScreen</code></td></tr>
+      <tr><td><strong>Home</strong> button</td><td><code>navStack.popAllExceptFirst()</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  Generated from <code>quizmaster.qdoc</code> using QDoc 5.15.2 &nbsp;·&nbsp;
+  QuizMaster v1.0.0 &nbsp;·&nbsp; Felgo 3.0 / Qt 5.15.2 MinGW 32-bit
+</footer>
+
+</div><!-- end flex column -->
+</div><!-- end wrapper -->
+
+<script>
+// Highlight active nav link on scroll
+const sections = document.querySelectorAll('.doc-page');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 80) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}, { passive: true });
+</script>
+</body>
+</html>

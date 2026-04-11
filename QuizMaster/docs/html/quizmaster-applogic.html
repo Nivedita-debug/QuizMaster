@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<!-- quizmaster.qdoc -->
+  <title>AppLogic | quizmaster-index.html 1.0.0</title>
+</head>
+<body>
+<li><a href="quizmaster-index.html">quizmaster-index.html</a></li>
+<li>AppLogic</li>
+  <link rel="prev" href="quizmaster-datamodel.html" />
+  <link rel="next" href="quizmaster-viewhelper.html" />
+<p class="naviNextPrevious headerNavi">
+<a class="prevPage" href="quizmaster-datamodel.html">DataModel</a>
+<a class="nextPage" href="quizmaster-viewhelper.html">ViewHelper</a>
+</p><p/>
+<div class="sidebar">
+<div class="toc">
+<h3><a name="toc">Contents</a></h3>
+<ul>
+<li class="level1"><a href="#description">Description</a></li>
+<li class="level1"><a href="#setup">Setup</a></li>
+<li class="level1"><a href="#invokable-methods">Invokable Methods</a></li>
+<li class="level2"><a href="#fetchtodos">fetchTodos()</a></li>
+<li class="level2"><a href="#fetchtododetails-int-id">fetchTodoDetails(int id)</a></li>
+<li class="level2"><a href="#fetchdrafttodos">fetchDraftTodos()</a></li>
+<li class="level2"><a href="#storetodo-qvariantmap-todo">storeTodo(QVariantMap todo)</a></li>
+<li class="level2"><a href="#clearcache">clearCache()</a></li>
+<li class="level2"><a href="#login-qstring-username-qstring-password">login(QString username, QString password)</a></li>
+<li class="level2"><a href="#logout">logout()</a></li>
+<li class="level2"><a href="#addtodo-qstring-title">addTodo(QString title)</a></li>
+<li class="level1"><a href="#qml-usage">QML Usage</a></li>
+</ul>
+</div>
+<div class="sidebar-content" id="sidebar-content"></div></div>
+<h1 class="title">AppLogic</h1>
+<span class="subtitle"></span>
+<!-- $$$quizmaster-applogic.html-description -->
+<div class="descr"> <a name="details"></a>
+<a name="description"></a>
+<h2 id="description">Description</h2>
+<p><code>AppLogic</code> implements the <i>dispatcher</i> pattern from the Felgo app architecture. The QML UI calls methods on <code>AppLogic</code>; <code>AppLogic</code> validates or transforms the input and delegates to <a href="quizmaster-datamodel.html">DataModel</a>.</p>
+<p>This separation ensures that QML never touches <code>DataModel</code> directly, keeping the data layer independently testable.</p>
+<a name="setup"></a>
+<h2 id="setup">Setup</h2>
+<p><code>AppLogic</code> must be wired to a <code>DataModel</code> instance before any action is dispatched:</p>
+<pre class="cpp">DataModel dataModel;
+AppLogic  appLogic;
+appLogic<span class="operator">.</span>setDataModel(<span class="operator">&amp;</span>dataModel);</pre>
+<p>Both objects are created in <code>main.cpp</code> and exposed as QML context properties (<code>appLogic</code> and <code>dataModel</code> respectively).</p>
+<a name="invokable-methods"></a>
+<h2 id="invokable-methods">Invokable Methods</h2>
+<a name="fetchtodos"></a>
+<h3 id="fetchtodos">fetchTodos()</h3>
+<p>Delegates to <a href="quizmaster-datamodel.html">DataModel.fetchTodos()</a>.</p>
+<a name="fetchtododetails-int-id"></a>
+<h3 id="fetchtododetails-int-id">fetchTodoDetails(int id)</h3>
+<p>Delegates to <a href="quizmaster-datamodel.html">DataModel.fetchTodoDetails()</a>.</p>
+<a name="fetchdrafttodos"></a>
+<h3 id="fetchdrafttodos">fetchDraftTodos()</h3>
+<p>Alias for <code>fetchTodos()</code> â draft todos share the same storage.</p>
+<a name="storetodo-qvariantmap-todo"></a>
+<h3 id="storetodo-qvariantmap-todo">storeTodo(QVariantMap todo)</h3>
+<p>Delegates to <a href="quizmaster-datamodel.html">DataModel.storeTodo()</a>.</p>
+<a name="clearcache"></a>
+<h3 id="clearcache">clearCache()</h3>
+<p>Delegates to <a href="quizmaster-datamodel.html">DataModel.clearCache()</a>.</p>
+<a name="login-qstring-username-qstring-password"></a>
+<h3 id="login-qstring-username-qstring-password">login(QString username, QString password)</h3>
+<p>Entry point for authentication. Credentials can be validated here before delegating to <a href="quizmaster-datamodel.html">DataModel.login()</a>. Password parameter is intentionally unused in the current implementation â extend here to add real auth logic.</p>
+<a name="logout"></a>
+<h3 id="logout">logout()</h3>
+<p>Delegates to <a href="quizmaster-datamodel.html">DataModel.logout()</a>.</p>
+<a name="addtodo-qstring-title"></a>
+<h3 id="addtodo-qstring-title">addTodo(QString title)</h3>
+<p>Convenience helper that builds a draft <code>QVariantMap</code> and calls <code>storeTodo()</code>:</p>
+<pre class="cpp"><span class="type">QVariantMap</span> draft;
+draft<span class="operator">[</span><span class="string">&quot;completed&quot;</span><span class="operator">]</span> <span class="operator">=</span> <span class="keyword">false</span>;
+draft<span class="operator">[</span><span class="string">&quot;title&quot;</span><span class="operator">]</span>     <span class="operator">=</span> title;
+draft<span class="operator">[</span><span class="string">&quot;userId&quot;</span><span class="operator">]</span>    <span class="operator">=</span> <span class="number">1</span>;
+storeTodo(draft);</pre>
+<a name="qml-usage"></a>
+<h2 id="qml-usage">QML Usage</h2>
+<pre class="cpp"><span class="comment">// From any QML page â add a new todo</span>
+appLogic<span class="operator">.</span>addTodo(<span class="string">&quot;Buy groceries&quot;</span>)
+
+<span class="comment">// Fetch all todos on app start</span>
+Component<span class="operator">.</span>onCompleted: appLogic<span class="operator">.</span>fetchTodos()</pre>
+</div>
+<!-- @@@quizmaster-applogic.html -->
+<p class="naviNextPrevious footerNavi">
+<a class="prevPage" href="quizmaster-datamodel.html">DataModel</a>
+<a class="nextPage" href="quizmaster-viewhelper.html">ViewHelper</a>
+</p>
+</body>
+</html>

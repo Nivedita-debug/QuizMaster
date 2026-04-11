@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<!-- quizmaster.qdoc -->
+  <title>QuizQuestion | quizmaster-index.html 1.0.0</title>
+</head>
+<body>
+<li><a href="quizmaster-index.html">quizmaster-index.html</a></li>
+<li>QuizQuestion</li>
+  <link rel="prev" href="quizmaster-index.html" />
+  <link rel="next" href="quizmaster-quizmanager.html" />
+<p class="naviNextPrevious headerNavi">
+<a class="prevPage" href="quizmaster-index.html">QuizMaster &#xe2;&#x80;&#x94; API &amp; Architecture Reference</a>
+<a class="nextPage" href="quizmaster-quizmanager.html">QuizManager</a>
+</p><p/>
+<div class="sidebar">
+<div class="toc">
+<h3><a name="toc">Contents</a></h3>
+<ul>
+<li class="level1"><a href="#description">Description</a></li>
+<li class="level1"><a href="#members">Members</a></li>
+<li class="level1"><a href="#example">Example</a></li>
+</ul>
+</div>
+<div class="sidebar-content" id="sidebar-content"></div></div>
+<h1 class="title">QuizQuestion</h1>
+<span class="subtitle"></span>
+<!-- $$$quizmaster-quizquestion.html-description -->
+<div class="descr"> <a name="details"></a>
+<a name="description"></a>
+<h2 id="description">Description</h2>
+<p><code>QuizQuestion</code> is a simple C++ <code>struct</code> with no logic. It is used exclusively by <a href="quizmaster-quizmanager.html">QuizManager</a> to store the quiz question bank loaded at startup.</p>
+<a name="members"></a>
+<h2 id="members">Members</h2>
+<div class="table"><table class="generic" width="80%">
+ <thead><tr class="qt-style"><th >Field</th><th >Type</th><th >Description</th></tr></thead>
+<tr valign="top" class="odd"><td ><code>question</code></td><td >QString</td><td >The full text of the question displayed to the user.</td></tr>
+<tr valign="top" class="even"><td ><code>answers</code></td><td >QStringList</td><td >Exactly four answer strings, shown as selectable buttons.</td></tr>
+<tr valign="top" class="odd"><td ><code>correctIndex</code></td><td >int</td><td >Zero-based index into <code>answers</code> that identifies the correct choice.</td></tr>
+</table></div>
+<a name="example"></a>
+<h2 id="example">Example</h2>
+<pre class="cpp">QuizQuestion q;
+q<span class="operator">.</span>question     <span class="operator">=</span> <span class="string">&quot;Which animal has three hearts?&quot;</span>;
+q<span class="operator">.</span>answers      <span class="operator">=</span> {<span class="string">&quot;Octopus&quot;</span><span class="operator">,</span> <span class="string">&quot;Shark&quot;</span><span class="operator">,</span> <span class="string">&quot;Dolphin&quot;</span><span class="operator">,</span> <span class="string">&quot;Whale&quot;</span>};
+q<span class="operator">.</span>correctIndex <span class="operator">=</span> <span class="number">0</span>;   <span class="comment">// &quot;Octopus&quot;</span></pre>
+</div>
+<!-- @@@quizmaster-quizquestion.html -->
+<p class="naviNextPrevious footerNavi">
+<a class="prevPage" href="quizmaster-index.html">QuizMaster &#xe2;&#x80;&#x94; API &amp; Architecture Reference</a>
+<a class="nextPage" href="quizmaster-quizmanager.html">QuizManager</a>
+</p>
+</body>
+</html>

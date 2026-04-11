@@ -1,0 +1,542 @@
+/*!
+    \page quizmaster-index.html
+    \title QuizMaster — API & Architecture Reference
+    \nextpage quizmaster-quizquestion.html
+
+    \brief Complete class and file reference for the QuizMaster application.
+
+    \section1 Overview
+
+    QuizMaster is a Felgo/Qt Quick quiz application in which all business logic
+    is implemented in C++ and exposed to QML purely through properties, signals,
+    and \c Q_INVOKABLE methods.  The QML layer contains only layout and visual
+    code.
+
+    \section1 Architecture
+
+    \code
+    ┌─────────────────────────────────────────────────────┐
+    │  QML Layer  (UI only)                               │
+    │  Main.qml · HomeScreen · QuizScreen · ResultScreen  │
+    └────────────────┬────────────────────────────────────┘
+                     │  properties / signals / invokables
+    ┌────────────────▼────────────────────────────────────┐
+    │  C++ Layer  (logic & data)                          │
+    │                                                     │
+    │  QuizManager ◄── QuizQuestion                       │
+    │                                                     │
+    │  AppLogic ──► DataModel ──► RestApi                 │
+    │                                                     │
+    │  ViewHelper  (stateless utilities)                  │
+    └─────────────────────────────────────────────────────┘
+    \endcode
+
+    \section1 Class Index
+
+    \table 70%
+    \header \li Class / Struct      \li Role
+    \row \li \l {QuizQuestion}      \li Plain data struct for one quiz question
+    \row \li \l {QuizManager}       \li Quiz engine — timer, scoring, state machine
+    \row \li \l {RestApi}           \li HTTP GET / POST wrapper (QNetworkAccessManager)
+    \row \li \l {DataModel}         \li Owns app data; cache (QSettings) + network (RestApi)
+    \row \li \l {AppLogic}          \li Action dispatcher between QML UI and DataModel
+    \row \li \l {ViewHelper}        \li Stateless UI formatting utilities
+    \endtable
+
+    \section1 QML File Index
+
+    \table 70%
+    \header \li File                \li Role
+    \row \li Main.qml               \li App root — creates QuizManager, NavigationStack
+    \row \li HomeScreen.qml         \li Welcome screen — title and Start Quiz button
+    \row \li QuizScreen.qml         \li Question display, answer buttons, timer bar
+    \row \li ResultScreen.qml       \li Final score, result message, Play Again / Home
+    \endtable
+*/
+
+
+/*!
+    \page quizmaster-quizquestion.html
+    \title QuizQuestion
+    \previouspage quizmaster-index.html
+    \nextpage quizmaster-quizmanager.html
+
+    \keyword QuizQuestion
+
+    \brief A plain data container that represents one quiz question.
+
+    \section1 Description
+
+    \c QuizQuestion is a simple C++ \c struct with no logic.  It is used
+    exclusively by \l {QuizManager} to store the quiz question bank loaded
+    at startup.
+
+    \section1 Members
+
+    \table 80%
+    \header \li Field          \li Type          \li Description
+    \row \li \c question       \li QString        \li The full text of the question displayed to the user.
+    \row \li \c answers        \li QStringList    \li Exactly four answer strings, shown as selectable buttons.
+    \row \li \c correctIndex   \li int            \li Zero-based index into \c answers that identifies the correct choice.
+    \endtable
+
+    \section1 Example
+
+    \code
+    QuizQuestion q;
+    q.question     = "Which animal has three hearts?";
+    q.answers      = {"Octopus", "Shark", "Dolphin", "Whale"};
+    q.correctIndex = 0;   // "Octopus"
+    \endcode
+*/
+
+
+/*!
+    \page quizmaster-quizmanager.html
+    \title QuizManager
+    \previouspage quizmaster-quizquestion.html
+    \nextpage quizmaster-restapi.html
+
+    \keyword QuizManager
+
+    \brief The core quiz engine — manages timer, scoring, question sequencing, and answer evaluation.
+
+    \section1 Description
+
+    \c QuizManager is the central \c QObject of the QuizMaster application.
+    It owns the full question bank (15 questions across five categories),
+    runs two internal \c QTimer instances, and exposes all quiz state to
+    QML through \c Q_PROPERTY and \c Q_INVOKABLE.
+
+    The QML layer never contains any game logic — it only reads properties,
+    calls \c Q_INVOKABLE methods, and reacts to signals.
+
+    \section1 Internal Timers
+
+    \table 80%
+    \header \li Timer             \li Interval  \li Purpose
+    \row \li \c m_countdownTimer  \li 1 000 ms  \li Decrements \c timeLeft every second; when it reaches 0 the question is auto-answered.
+    \row \li \c m_nextTimer       \li 1 200 ms  \li Single-shot delay between answer reveal and advancing to the next question.
+    \endtable
+
+    \section1 Question Bank Categories
+
+    \list
+        \li Animals (2 questions)
+        \li Countries (2 questions)
+        \li Famous Personalities (2 questions)
+        \li AI / Technology (2 questions)
+        \li Mixed Advanced (2 questions)
+        \li Original General Knowledge (5 questions)
+    \endlist
+
+    \section1 Properties
+
+    \section2 currentIndex : int
+    Zero-based index of the question currently being displayed.
+    \br Notifier: \c currentIndexChanged()
+
+    \section2 score : int
+    Running count of correctly answered questions.
+    \br Notifier: \c scoreChanged()
+
+    \section2 timeLeft : int
+    Seconds remaining on the countdown for the current question (0–15).
+    \br Notifier: \c timeLeftChanged()
+
+    \section2 answered : bool
+    \c true once the player has selected an answer or the timer has expired.
+    \br Notifier: \c answeredChanged()
+
+    \section2 selectedAnswer : int
+    Index of the answer button the player tapped, or \c -1 if none yet.
+    \br Notifier: \c selectedAnswerChanged()
+
+    \section2 totalQuestions : int
+    Total number of questions in the bank. Constant — does not change at runtime.
+
+    \section2 currentQuestion : QString
+    Full text of the question at \c currentIndex.
+    \br Notifier: \c currentIndexChanged()
+
+    \section2 currentAnswers : QStringList
+    The four answer strings for the question at \c currentIndex.
+    \br Notifier: \c currentIndexChanged()
+
+    \section1 Invokable Methods
+
+    \section2 selectAnswer(int index)
+    Records the player's choice.  If \c answered is already \c true the call
+    is ignored.  Otherwise:
+    \list 1
+        \li Sets \c selectedAnswer and \c answered.
+        \li Increments \c score if \c index matches the correct answer.
+        \li Starts \c m_nextTimer to auto-advance after 1.2 s.
+    \endlist
+
+    \section2 resetQuiz()
+    Resets all mutable state (\c currentIndex, \c score, \c timeLeft,
+    \c answered, \c selectedAnswer) to their initial values and restarts
+    \c m_countdownTimer.  Called from \c HomeScreen.qml before starting a
+    new game.
+
+    \section2 answerColor(int index) : QString
+    Returns a hex colour string used by \c QuizScreen.qml to highlight
+    answer buttons after an answer is given.
+
+    \table 70%
+    \header \li Condition                         \li Return value
+    \row \li Not yet answered                     \li \c "#16213e" (dark blue)
+    \row \li \c index == correctIndex             \li \c "#27ae60" (green)
+    \row \li \c index == selectedAnswer (wrong)   \li \c "#e74c3c" (red)
+    \row \li Any other button                     \li \c "#16213e" (dark blue)
+    \endtable
+
+    \note QML bindings must reference \c quizManager.answered or
+    \c quizManager.selectedAnswer in the same expression so that the binding
+    engine re-evaluates the call when either property changes.
+
+    \section2 resultMessage() : QString
+    Returns a performance string derived from the final score percentage.
+
+    \table 70%
+    \header \li Score %     \li Message
+    \row \li 100 %          \li "Perfect Score!"
+    \row \li ≥ 80 %         \li "Excellent!"
+    \row \li ≥ 60 %         \li "Good Job!"
+    \row \li ≥ 40 %         \li "Keep Practicing!"
+    \row \li < 40 %         \li "Better Luck Next Time!"
+    \endtable
+
+    \section2 resultColor() : QString
+    Returns a hex colour string for the score circle on \c ResultScreen.qml.
+
+    \table 70%
+    \header \li Score %     \li Colour
+    \row \li ≥ 80 %         \li \c "#27ae60" (green)
+    \row \li ≥ 50 %         \li \c "#f39c12" (orange)
+    \row \li < 50 %         \li \c "#e74c3c" (red)
+    \endtable
+
+    \section1 Signals
+
+    \table 80%
+    \header \li Signal                  \li Emitted when
+    \row \li \c currentIndexChanged()   \li Question index advances to next question
+    \row \li \c scoreChanged()          \li Player selects a correct answer
+    \row \li \c timeLeftChanged()       \li Countdown timer ticks (every 1 s)
+    \row \li \c answeredChanged()       \li Player taps an answer or timer expires
+    \row \li \c selectedAnswerChanged() \li Player taps an answer button
+    \row \li \c quizFinished()          \li All questions have been answered; navigate to ResultScreen
+    \endtable
+
+    \section1 QML Usage
+
+    Registered via \c qmlRegisterType in \c main.cpp and instantiated in
+    \c Main.qml:
+
+    \code
+    // Main.qml
+    import QuizApp 1.0
+
+    App {
+        QuizManager { id: quizManager }
+        NavigationStack { id: navStack ... }
+    }
+    \endcode
+
+    Accessed in child pages by referencing the \c quizManager id directly:
+
+    \code
+    // QuizScreen.qml  — reactive colour binding
+    color: (quizManager.answered || quizManager.selectedAnswer >= 0)
+           ? quizManager.answerColor(index)
+           : "#16213e"
+    \endcode
+*/
+
+
+/*!
+    \page quizmaster-restapi.html
+    \title RestApi
+    \previouspage quizmaster-quizmanager.html
+    \nextpage quizmaster-datamodel.html
+
+    \keyword RestApi
+
+    \brief HTTP network layer — wraps QNetworkAccessManager for GET and POST requests.
+
+    \section1 Description
+
+    \c RestApi encapsulates all network I/O for the application.  It
+    communicates with the JSONPlaceholder REST API
+    (\c https://jsonplaceholder.typicode.com/todos) and exposes three public
+    methods that follow a \e {callback pair} pattern: a success callback and an
+    error callback.
+
+    Internally all requests share two private helpers (\c get and \c post) that
+    attach a \c QTimer for timeout enforcement.  The \c busy property is set
+    to \c true for the duration of any in-flight request.
+
+    \section1 Base URL
+
+    \code
+    https://jsonplaceholder.typicode.com/todos
+    \endcode
+
+    \section1 Properties
+
+    \section2 busy : bool  [read-only]
+    \c true while a network request is in progress.  Propagated to
+    \l {DataModel::isBusy} {DataModel.isBusy}.
+    \br Notifier: \c busyChanged()
+
+    \section2 maxRequestTimeout : int
+    Maximum milliseconds to wait before aborting a request.  Default: \c 5000.
+    \br Notifier: \c maxRequestTimeoutChanged()
+
+    \section1 Public Methods
+
+    \section2 getTodos(success, error)
+    Issues a \c GET /todos request.  On success the \c success callback
+    receives a \c QVariantList of todo objects.
+
+    \section2 getTodoById(id, success, error)
+    Issues a \c GET /todos/\e{id} request.  On success the \c success callback
+    receives a single \c QVariantMap.
+
+    \section2 addTodo(todo, success, error)
+    Issues a \c POST /todos request with \a todo serialised as JSON.  On
+    success the \c success callback receives the server response as a
+    \c QVariantMap.
+
+    \section1 Timeout Handling
+
+    Each request creates a single-shot \c QTimer.  If the timer fires before
+    the reply finishes, \c QNetworkReply::abort() is called and the error
+    callback is invoked with the string \c {"Request timed out"}.
+
+    \section1 Signals
+
+    \table 70%
+    \header \li Signal                      \li Emitted when
+    \row \li \c busyChanged()               \li A request starts or completes
+    \row \li \c maxRequestTimeoutChanged()  \li \c setMaxRequestTimeout() is called with a new value
+    \endtable
+*/
+
+
+/*!
+    \page quizmaster-datamodel.html
+    \title DataModel
+    \previouspage quizmaster-restapi.html
+    \nextpage quizmaster-applogic.html
+
+    \keyword DataModel
+
+    \brief Central data store — owns todos, todo details, login state, and the local cache.
+
+    \section1 Description
+
+    \c DataModel is the single source of truth for all application data.  It
+    uses \l {RestApi} for network access and \c QSettings for persistent local
+    caching.  The cache-first strategy means data is displayed immediately from
+    cache while a fresh network request runs in the background.
+
+    \c DataModel is never called directly from QML.  The \l {AppLogic}
+    dispatcher mediates all interactions.
+
+    \section1 Cache Strategy
+
+    \list 1
+        \li On every fetch action the cache is read first and the UI is updated
+            immediately if a cached value exists.
+        \li The network request then runs concurrently.
+        \li On success the cache and model are both updated.
+        \li On failure, an error signal is emitted \e {only if} there was no
+            cached value to fall back on.
+    \endlist
+
+    \section1 Properties
+
+    \section2 isBusy : bool  [read-only]
+    Forwards \l {RestApi::busy} {RestApi.busy}.  \c true while any network
+    request is in flight.
+    \br Notifier: \c isBusyChanged()
+
+    \section2 userLoggedIn : bool  [read-only]
+    Authentication state.  Set by \c login() / \c logout().
+    \br Notifier: \c userLoggedInChanged()
+
+    \section2 todos : QVariantList  [read-only]
+    Ordered list of todo objects.  Each object is a \c QVariantMap with keys
+    \c id, \c title, \c completed, \c userId.
+    \br Notifier: \c todosChanged()
+
+    \section2 todoDetails : QVariantMap  [read-only]
+    Map of \c {id → QVariantMap} for individually fetched todo detail records.
+    \br Notifier: \c todoDetailsChanged()
+
+    \section1 Invokable Methods
+
+    \section2 fetchTodos()
+    Loads the full todo list.  Checks cache first, then issues
+    \l {RestApi::getTodos} {RestApi.getTodos()}.
+
+    \section2 fetchTodoDetails(int id)
+    Loads details for the todo with the given \a id.  Cache key: \c {"todo_N"}.
+
+    \section2 storeTodo(QVariantMap todo)
+    Posts a new todo via \l {RestApi::addTodo} {RestApi.addTodo()}.  On
+    success, prepends the returned record to \c todos and emits \c todoStored().
+
+    \section2 clearCache()
+    Clears all keys from the \c QSettings store.
+
+    \section2 login()
+    Sets \c userLoggedIn to \c true and emits \c userLoggedInChanged().
+
+    \section2 logout()
+    Sets \c userLoggedIn to \c false and emits \c userLoggedInChanged().
+
+    \section1 Success Signals
+
+    \table 80%
+    \header \li Signal                          \li Argument       \li Meaning
+    \row \li \c todoStored(QVariantMap todo)     \li Stored record  \li A new todo was successfully saved via the API.
+    \endtable
+
+    \section1 Error Signals
+
+    \table 80%
+    \header \li Signal                                    \li Arguments          \li Meaning
+    \row \li \c fetchTodosFailed(QString error)           \li Error message       \li Failed to load todos and no cache exists.
+    \row \li \c fetchTodoDetailsFailed(int id, QString)   \li ID + error message  \li Failed to load detail for \a id and no cache exists.
+    \row \li \c storeTodoFailed(QVariantMap, QString)     \li Todo + error        \li POST request failed.
+    \endtable
+*/
+
+
+/*!
+    \page quizmaster-applogic.html
+    \title AppLogic
+    \previouspage quizmaster-datamodel.html
+    \nextpage quizmaster-viewhelper.html
+
+    \keyword AppLogic
+
+    \brief Action dispatcher — the single entry point from QML into the data layer.
+
+    \section1 Description
+
+    \c AppLogic implements the \e dispatcher pattern from the Felgo app
+    architecture.  The QML UI calls methods on \c AppLogic; \c AppLogic
+    validates or transforms the input and delegates to \l {DataModel}.
+
+    This separation ensures that QML never touches \c DataModel directly,
+    keeping the data layer independently testable.
+
+    \section1 Setup
+
+    \c AppLogic must be wired to a \c DataModel instance before any action is
+    dispatched:
+
+    \code
+    DataModel dataModel;
+    AppLogic  appLogic;
+    appLogic.setDataModel(&dataModel);
+    \endcode
+
+    Both objects are created in \c main.cpp and exposed as QML context
+    properties (\c appLogic and \c dataModel respectively).
+
+    \section1 Invokable Methods
+
+    \section2 fetchTodos()
+    Delegates to \l {DataModel::fetchTodos} {DataModel.fetchTodos()}.
+
+    \section2 fetchTodoDetails(int id)
+    Delegates to \l {DataModel::fetchTodoDetails} {DataModel.fetchTodoDetails()}.
+
+    \section2 fetchDraftTodos()
+    Alias for \c fetchTodos() — draft todos share the same storage.
+
+    \section2 storeTodo(QVariantMap todo)
+    Delegates to \l {DataModel::storeTodo} {DataModel.storeTodo()}.
+
+    \section2 clearCache()
+    Delegates to \l {DataModel::clearCache} {DataModel.clearCache()}.
+
+    \section2 login(QString username, QString password)
+    Entry point for authentication.  Credentials can be validated here before
+    delegating to \l {DataModel::login} {DataModel.login()}.  Password
+    parameter is intentionally unused in the current implementation —
+    extend here to add real auth logic.
+
+    \section2 logout()
+    Delegates to \l {DataModel::logout} {DataModel.logout()}.
+
+    \section2 addTodo(QString title)
+    Convenience helper that builds a draft \c QVariantMap and calls
+    \c storeTodo():
+
+    \code
+    QVariantMap draft;
+    draft["completed"] = false;
+    draft["title"]     = title;
+    draft["userId"]    = 1;
+    storeTodo(draft);
+    \endcode
+
+    \section1 QML Usage
+
+    \code
+    // From any QML page — add a new todo
+    appLogic.addTodo("Buy groceries")
+
+    // Fetch all todos on app start
+    Component.onCompleted: appLogic.fetchTodos()
+    \endcode
+*/
+
+
+/*!
+    \page quizmaster-viewhelper.html
+    \title ViewHelper
+    \previouspage quizmaster-applogic.html
+
+    \keyword ViewHelper
+
+    \brief Stateless utility class — formats data for display in the QML UI.
+
+    \section1 Description
+
+    \c ViewHelper contains pure formatting functions with no side effects and
+    no internal state.  It replaces \c ViewHelper.qml and is exposed to QML
+    as the context property \c viewHelper.
+
+    Additional display-formatting functions should be added here rather than
+    in QML files, to keep all formatting logic in C++ and under version
+    control with full diffability.
+
+    \section1 Invokable Methods
+
+    \section2 formatTitle(QVariantMap todo) : QString
+
+    Returns a human-readable title string for a todo item.
+
+    \table 70%
+    \header \li Input               \li Return value
+    \row \li Empty / null map       \li \c "" (empty string)
+    \row \li Valid todo with id 5   \li \c "Todo 5"
+    \endtable
+
+    \section1 QML Usage
+
+    \code
+    // In any QML page — display a todo's formatted title
+    AppText {
+        text: viewHelper.formatTitle(todo)
+    }
+    \endcode
+*/

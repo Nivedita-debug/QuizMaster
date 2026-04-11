@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE QDOCINDEX>
+<INDEX url="" title="QuizMaster Application Documentation" version="1.0.0" project="QuizMaster">
+    <namespace name="" status="active" access="public" module="quizmaster">
+        <class name="AppLogic" href="applogic.html" status="internal" access="private" location="AppLogic.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/AppLogic.h" lineno="11">
+            <function name="setDataModel" fullname="AppLogic::setDataModel" href="applogic.html#setDataModel" status="internal" access="private" location="AppLogic.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/AppLogic.h" lineno="19" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void setDataModel(DataModel *model)">
+                <parameter type="DataModel *" name="model" default=""/>
+            </function>
+            <variable name="m_model" fullname="AppLogic::m_model" href="applogic.html#m_model-var" status="internal" access="private" location="AppLogic.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/AppLogic.h" lineno="34" type="DataModel *" static="false"/>
+        </class>
+        <page name="quizmaster-applogic.html" href="quizmaster-applogic.html" status="active" location="quizmaster.qdoc" filepath="C:/Nivedita/FelgoApps/QuizMaster/docs/quizmaster.qdoc" lineno="420" documented="true" subtype="page" title="AppLogic" fulltitle="AppLogic" subtitle="" module="QuizMaster" brief="Action dispatcher â the single entry point from QML into the data layer">
+            <keyword name="applogic" title="AppLogic"/>
+            <contents name="description" title="Description" level="1"/>
+            <contents name="setup" title="Setup" level="1"/>
+            <contents name="invokable-methods" title="Invokable Methods" level="1"/>
+            <contents name="fetchtodos" title="fetchTodos()" level="2"/>
+            <contents name="fetchtododetails-int-id" title="fetchTodoDetails(int id)" level="2"/>
+            <contents name="fetchdrafttodos" title="fetchDraftTodos()" level="2"/>
+            <contents name="storetodo-qvariantmap-todo" title="storeTodo(QVariantMap todo)" level="2"/>
+            <contents name="clearcache" title="clearCache()" level="2"/>
+            <contents name="login-qstring-username-qstring-password" title="login(QString username, QString password)" level="2"/>
+            <contents name="logout" title="logout()" level="2"/>
+            <contents name="addtodo-qstring-title" title="addTodo(QString title)" level="2"/>
+            <contents name="qml-usage" title="QML Usage" level="1"/>
+        </page>
+        <class name="DataModel" href="datamodel.html" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="13">
+            <function name="Q_PROPERTY" fullname="DataModel::Q_PROPERTY" href="datamodel.html#Q_PROPERTY" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="16" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="int" signature="int Q_PROPERTY(bool )">
+                <parameter type="bool" name="" default=""/>
+            </function>
+            <function name="cacheGet" fullname="DataModel::cacheGet" href="datamodel.html#cacheGet" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="53" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int cacheGet(const int &amp;) const">
+                <parameter type="const int &amp;" name="" default=""/>
+            </function>
+            <function name="cacheSet" fullname="DataModel::cacheSet" href="datamodel.html#cacheSet" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="54" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void cacheSet(const int &amp;key, const int &amp;val)">
+                <parameter type="const int &amp;" name="key" default=""/>
+                <parameter type="const int &amp;" name="val" default=""/>
+            </function>
+            <function name="fetchTodoDetailsFailed" fullname="DataModel::fetchTodoDetailsFailed" href="datamodel.html#fetchTodoDetailsFailed" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="48" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void fetchTodoDetailsFailed(int id, int error)">
+                <parameter type="int" name="id" default=""/>
+                <parameter type="int" name="error" default=""/>
+            </function>
+            <function name="fetchTodosFailed" fullname="DataModel::fetchTodosFailed" href="datamodel.html#fetchTodosFailed" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="47" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void fetchTodosFailed(int error)">
+                <parameter type="int" name="error" default=""/>
+            </function>
+            <function name="isBusy" fullname="DataModel::isBusy" href="datamodel.html#isBusy" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="24" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="bool" signature="bool isBusy() const"/>
+            <function name="storeTodoFailed" fullname="DataModel::storeTodoFailed" href="datamodel.html#storeTodoFailed" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="49" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void storeTodoFailed(int todo, int error)">
+                <parameter type="int" name="todo" default=""/>
+                <parameter type="int" name="error" default=""/>
+            </function>
+            <function name="todoDetails" fullname="DataModel::todoDetails" href="datamodel.html#todoDetails" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="27" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int todoDetails() const"/>
+            <function name="todoDetailsChanged" fullname="DataModel::todoDetailsChanged" href="datamodel.html#todoDetailsChanged" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="41" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void todoDetailsChanged()"/>
+            <function name="todoStored" fullname="DataModel::todoStored" href="datamodel.html#todoStored" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="44" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void todoStored(int todo)">
+                <parameter type="int" name="todo" default=""/>
+            </function>
+            <function name="todos" fullname="DataModel::todos" href="datamodel.html#todos" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="26" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int todos() const"/>
+            <function name="todosChanged" fullname="DataModel::todosChanged" href="datamodel.html#todosChanged" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="40" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void todosChanged()"/>
+            <function name="userLoggedIn" fullname="DataModel::userLoggedIn" href="datamodel.html#userLoggedIn" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="25" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="bool" signature="bool userLoggedIn() const"/>
+            <function name="userLoggedInChanged" fullname="DataModel::userLoggedInChanged" href="datamodel.html#userLoggedInChanged" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="39" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void userLoggedInChanged()"/>
+            <variable name="m_api" fullname="DataModel::m_api" href="datamodel.html#m_api-var" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="56" type="RestApi *" static="false"/>
+            <variable name="m_cache" fullname="DataModel::m_cache" href="datamodel.html#m_cache-var" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="57" type="int *" static="false"/>
+            <variable name="m_todoDetails" fullname="DataModel::m_todoDetails" href="datamodel.html#m_todoDetails-var" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="60" type="int" static="false"/>
+            <variable name="m_todos" fullname="DataModel::m_todos" href="datamodel.html#m_todos-var" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="59" type="int" static="false"/>
+            <variable name="m_userLoggedIn" fullname="DataModel::m_userLoggedIn" href="datamodel.html#m_userLoggedIn-var" status="internal" access="private" location="DataModel.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/DataModel.h" lineno="61" type="bool" static="false"/>
+        </class>
+        <page name="quizmaster-datamodel.html" href="quizmaster-datamodel.html" status="active" location="quizmaster.qdoc" filepath="C:/Nivedita/FelgoApps/QuizMaster/docs/quizmaster.qdoc" lineno="329" documented="true" subtype="page" title="DataModel" fulltitle="DataModel" subtitle="" module="QuizMaster" brief="Central data store â owns todos, todo details, login state, and the local cache">
+            <keyword name="datamodel" title="DataModel"/>
+            <contents name="description" title="Description" level="1"/>
+            <contents name="cache-strategy" title="Cache Strategy" level="1"/>
+            <contents name="properties" title="Properties" level="1"/>
+            <contents name="isbusy-bool-read-only" title="isBusy : bool [read-only]" level="2"/>
+            <contents name="userloggedin-bool-read-only" title="userLoggedIn : bool [read-only]" level="2"/>
+            <contents name="todos-qvariantlist-read-only" title="todos : QVariantList [read-only]" level="2"/>
+            <contents name="tododetails-qvariantmap-read-only" title="todoDetails : QVariantMap [read-only]" level="2"/>
+            <contents name="invokable-methods" title="Invokable Methods" level="1"/>
+            <contents name="fetchtodos" title="fetchTodos()" level="2"/>
+            <contents name="fetchtododetails-int-id" title="fetchTodoDetails(int id)" level="2"/>
+            <contents name="storetodo-qvariantmap-todo" title="storeTodo(QVariantMap todo)" level="2"/>
+            <contents name="clearcache" title="clearCache()" level="2"/>
+            <contents name="login" title="login()" level="2"/>
+            <contents name="logout" title="logout()" level="2"/>
+            <contents name="success-signals" title="Success Signals" level="1"/>
+            <contents name="error-signals" title="Error Signals" level="1"/>
+        </page>
+        <class name="QuizManager" href="quizmanager.html" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="9">
+            <function name="Q_PROPERTY" fullname="QuizManager::Q_PROPERTY" href="quizmanager.html#Q_PROPERTY" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="14" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="int" signature="int Q_PROPERTY(int )">
+                <parameter type="int" name="" default=""/>
+            </function>
+            <function name="answered" fullname="QuizManager::answered" href="quizmanager.html#answered" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="30" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="bool" signature="bool answered() const"/>
+            <function name="answeredChanged" fullname="QuizManager::answeredChanged" href="quizmanager.html#answeredChanged" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="47" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void answeredChanged()"/>
+            <function name="currentAnswers" fullname="QuizManager::currentAnswers" href="quizmanager.html#currentAnswers" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="34" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int currentAnswers() const"/>
+            <function name="currentIndex" fullname="QuizManager::currentIndex" href="quizmanager.html#currentIndex" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="27" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int currentIndex() const"/>
+            <function name="currentQuestion" fullname="QuizManager::currentQuestion" href="quizmanager.html#currentQuestion" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="33" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int currentQuestion() const"/>
+            <function name="loadQuestions" fullname="QuizManager::loadQuestions" href="quizmanager.html#loadQuestions" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="56" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void loadQuestions()"/>
+            <function name="onNextTimerFired" fullname="QuizManager::onNextTimerFired" href="quizmanager.html#onNextTimerFired" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="53" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void onNextTimerFired()"/>
+            <function name="quizFinished" fullname="QuizManager::quizFinished" href="quizmanager.html#quizFinished" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="49" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void quizFinished()"/>
+            <function name="score" fullname="QuizManager::score" href="quizmanager.html#score" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="28" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int score() const"/>
+            <function name="scoreChanged" fullname="QuizManager::scoreChanged" href="quizmanager.html#scoreChanged" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="45" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void scoreChanged()"/>
+            <function name="selectedAnswer" fullname="QuizManager::selectedAnswer" href="quizmanager.html#selectedAnswer" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="31" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int selectedAnswer() const"/>
+            <function name="selectedAnswerChanged" fullname="QuizManager::selectedAnswerChanged" href="quizmanager.html#selectedAnswerChanged" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="48" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void selectedAnswerChanged()"/>
+            <function name="timeLeft" fullname="QuizManager::timeLeft" href="quizmanager.html#timeLeft" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="29" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int timeLeft() const"/>
+            <function name="timeLeftChanged" fullname="QuizManager::timeLeftChanged" href="quizmanager.html#timeLeftChanged" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="46" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void timeLeftChanged()"/>
+            <function name="totalQuestions" fullname="QuizManager::totalQuestions" href="quizmanager.html#totalQuestions" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="32" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int totalQuestions() const"/>
+            <variable name="QString" fullname="QuizManager::QString" href="quizmanager.html#QString-var" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="39" type="int" static="false"/>
+            <variable name="m_answered" fullname="QuizManager::m_answered" href="quizmanager.html#m_answered-var" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="62" type="bool" static="false"/>
+            <variable name="m_countdownTimer" fullname="QuizManager::m_countdownTimer" href="quizmanager.html#m_countdownTimer-var" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="65" type="int *" static="false"/>
+            <variable name="m_currentIndex" fullname="QuizManager::m_currentIndex" href="quizmanager.html#m_currentIndex-var" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="59" type="int" static="false"/>
+            <variable name="m_nextTimer" fullname="QuizManager::m_nextTimer" href="quizmanager.html#m_nextTimer-var" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="66" type="int *" static="false"/>
+            <variable name="m_questions" fullname="QuizManager::m_questions" href="quizmanager.html#m_questions-var" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="58" type="int" static="false"/>
+            <variable name="m_score" fullname="QuizManager::m_score" href="quizmanager.html#m_score-var" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="60" type="int" static="false"/>
+            <variable name="m_selectedAnswer" fullname="QuizManager::m_selectedAnswer" href="quizmanager.html#m_selectedAnswer-var" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="63" type="int" static="false"/>
+            <variable name="m_timeLeft" fullname="QuizManager::m_timeLeft" href="quizmanager.html#m_timeLeft-var" status="internal" access="private" location="QuizManager.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizManager.h" lineno="61" type="int" static="false"/>
+        </class>
+        <page name="quizmaster-quizmanager.html" href="quizmaster-quizmanager.html" status="active" location="quizmaster.qdoc" filepath="C:/Nivedita/FelgoApps/QuizMaster/docs/quizmaster.qdoc" lineno="94" documented="true" subtype="page" title="QuizManager" fulltitle="QuizManager" subtitle="" module="QuizMaster" brief="Core quiz engine â manages timer, scoring, question sequencing, and answer evaluation">
+            <keyword name="quizmanager" title="QuizManager"/>
+            <contents name="description" title="Description" level="1"/>
+            <contents name="internal-timers" title="Internal Timers" level="1"/>
+            <contents name="question-bank-categories" title="Question Bank Categories" level="1"/>
+            <contents name="properties" title="Properties" level="1"/>
+            <contents name="currentindex-int" title="currentIndex : int" level="2"/>
+            <contents name="score-int" title="score : int" level="2"/>
+            <contents name="timeleft-int" title="timeLeft : int" level="2"/>
+            <contents name="answered-bool" title="answered : bool" level="2"/>
+            <contents name="selectedanswer-int" title="selectedAnswer : int" level="2"/>
+            <contents name="totalquestions-int" title="totalQuestions : int" level="2"/>
+            <contents name="currentquestion-qstring" title="currentQuestion : QString" level="2"/>
+            <contents name="currentanswers-qstringlist" title="currentAnswers : QStringList" level="2"/>
+            <contents name="invokable-methods" title="Invokable Methods" level="1"/>
+            <contents name="selectanswer-int-index" title="selectAnswer(int index)" level="2"/>
+            <contents name="resetquiz" title="resetQuiz()" level="2"/>
+            <contents name="answercolor-int-index-qstring" title="answerColor(int index) : QString" level="2"/>
+            <contents name="resultmessage-qstring" title="resultMessage() : QString" level="2"/>
+            <contents name="resultcolor-qstring" title="resultColor() : QString" level="2"/>
+            <contents name="signals" title="Signals" level="1"/>
+            <contents name="qml-usage" title="QML Usage" level="1"/>
+        </page>
+        <page name="quizmaster-index.html" href="quizmaster-index.html" status="active" location="quizmaster.qdoc" filepath="C:/Nivedita/FelgoApps/QuizMaster/docs/quizmaster.qdoc" lineno="1" documented="true" subtype="page" title="QuizMaster â API &amp; Architecture Reference" fulltitle="QuizMaster â API &amp; Architecture Reference" subtitle="" module="QuizMaster" brief="Complete class and file reference for the QuizMaster application">
+            <contents name="overview" title="Overview" level="1"/>
+            <contents name="architecture" title="Architecture" level="1"/>
+            <contents name="class-index" title="Class Index" level="1"/>
+            <contents name="qml-file-index" title="QML File Index" level="1"/>
+        </page>
+        <struct name="QuizQuestion" href="quizquestion.html" status="internal" access="private" location="QuizQuestion.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizQuestion.h" lineno="7">
+            <variable name="answers" fullname="QuizQuestion::answers" href="quizquestion.html#answers-var" status="internal" access="private" location="QuizQuestion.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizQuestion.h" lineno="9" type="int" static="false"/>
+            <variable name="correctIndex" fullname="QuizQuestion::correctIndex" href="quizquestion.html#correctIndex-var" status="internal" access="private" location="QuizQuestion.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizQuestion.h" lineno="10" type="int" static="false"/>
+            <variable name="question" fullname="QuizQuestion::question" href="quizquestion.html#question-var" status="internal" access="private" location="QuizQuestion.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/QuizQuestion.h" lineno="8" type="int" static="false"/>
+        </struct>
+        <page name="quizmaster-quizquestion.html" href="quizmaster-quizquestion.html" status="active" location="quizmaster.qdoc" filepath="C:/Nivedita/FelgoApps/QuizMaster/docs/quizmaster.qdoc" lineno="58" documented="true" subtype="page" title="QuizQuestion" fulltitle="QuizQuestion" subtitle="" module="QuizMaster" brief="A plain data container that represents one quiz question">
+            <keyword name="quizquestion" title="QuizQuestion"/>
+            <contents name="description" title="Description" level="1"/>
+            <contents name="members" title="Members" level="1"/>
+            <contents name="example" title="Example" level="1"/>
+        </page>
+        <class name="RestApi" href="restapi.html" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="12">
+            <function name="Q_PROPERTY" fullname="RestApi::Q_PROPERTY" href="restapi.html#Q_PROPERTY" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="15" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="int" signature="int Q_PROPERTY(bool )">
+                <parameter type="bool" name="" default=""/>
+            </function>
+            <function name="addTodo" fullname="RestApi::addTodo" href="restapi.html#addTodo" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="34" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void addTodo(int todo, int success, int error)">
+                <parameter type="int" name="todo" default=""/>
+                <parameter type="int" name="success" default=""/>
+                <parameter type="int" name="error" default=""/>
+            </function>
+            <function name="busy" fullname="RestApi::busy" href="restapi.html#busy" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="22" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="bool" signature="bool busy() const"/>
+            <function name="get" fullname="RestApi::get" href="restapi.html#get" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="43" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void get(const int &amp;url, int success, int error)">
+                <parameter type="const int &amp;" name="url" default=""/>
+                <parameter type="int" name="success" default=""/>
+                <parameter type="int" name="error" default=""/>
+            </function>
+            <function name="getTodoById" fullname="RestApi::getTodoById" href="restapi.html#getTodoById" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="30" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void getTodoById(int id, int success, int error)">
+                <parameter type="int" name="id" default=""/>
+                <parameter type="int" name="success" default=""/>
+                <parameter type="int" name="error" default=""/>
+            </function>
+            <function name="getTodos" fullname="RestApi::getTodos" href="restapi.html#getTodos" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="27" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void getTodos(int success, int error)">
+                <parameter type="int" name="success" default=""/>
+                <parameter type="int" name="error" default=""/>
+            </function>
+            <function name="maxRequestTimeout" fullname="RestApi::maxRequestTimeout" href="restapi.html#maxRequestTimeout" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="23" meta="plain" virtual="non" const="true" static="false" final="false" override="false" type="int" signature="int maxRequestTimeout() const"/>
+            <function name="maxRequestTimeoutChanged" fullname="RestApi::maxRequestTimeoutChanged" href="restapi.html#maxRequestTimeoutChanged" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="40" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void maxRequestTimeoutChanged()"/>
+            <function name="post" fullname="RestApi::post" href="restapi.html#post" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="47" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void post(const int &amp;url, const int &amp;body, int success, int error)">
+                <parameter type="const int &amp;" name="url" default=""/>
+                <parameter type="const int &amp;" name="body" default=""/>
+                <parameter type="int" name="success" default=""/>
+                <parameter type="int" name="error" default=""/>
+            </function>
+            <function name="setBusy" fullname="RestApi::setBusy" href="restapi.html#setBusy" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="52" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void setBusy(bool value)">
+                <parameter type="bool" name="value" default=""/>
+            </function>
+            <function name="setMaxRequestTimeout" fullname="RestApi::setMaxRequestTimeout" href="restapi.html#setMaxRequestTimeout" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="24" meta="plain" virtual="non" const="false" static="false" final="false" override="false" type="void" signature="void setMaxRequestTimeout(int ms)">
+                <parameter type="int" name="ms" default=""/>
+            </function>
+            <variable name="m_busy" fullname="RestApi::m_busy" href="restapi.html#m_busy-var" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="55" type="bool" static="false"/>
+            <variable name="m_maxRequestTimeout" fullname="RestApi::m_maxRequestTimeout" href="restapi.html#m_maxRequestTimeout-var" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="56" type="int" static="false"/>
+            <variable name="m_nam" fullname="RestApi::m_nam" href="restapi.html#m_nam-var" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="54" type="int *" static="false"/>
+            <variable name="m_todoUrl" fullname="RestApi::m_todoUrl" href="restapi.html#m_todoUrl-var" status="internal" access="private" location="RestApi.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/RestApi.h" lineno="57" type="const int" static="false"/>
+        </class>
+        <page name="quizmaster-restapi.html" href="quizmaster-restapi.html" status="active" location="quizmaster.qdoc" filepath="C:/Nivedita/FelgoApps/QuizMaster/docs/quizmaster.qdoc" lineno="259" documented="true" subtype="page" title="RestApi" fulltitle="RestApi" subtitle="" module="QuizMaster" brief="HTTP network layer â wraps QNetworkAccessManager for GET and POST requests">
+            <keyword name="restapi" title="RestApi"/>
+            <contents name="description" title="Description" level="1"/>
+            <contents name="base-url" title="Base URL" level="1"/>
+            <contents name="properties" title="Properties" level="1"/>
+            <contents name="busy-bool-read-only" title="busy : bool [read-only]" level="2"/>
+            <contents name="maxrequesttimeout-int" title="maxRequestTimeout : int" level="2"/>
+            <contents name="public-methods" title="Public Methods" level="1"/>
+            <contents name="gettodos-success-error" title="getTodos(success, error)" level="2"/>
+            <contents name="gettodobyid-id-success-error" title="getTodoById(id, success, error)" level="2"/>
+            <contents name="addtodo-todo-success-error" title="addTodo(todo, success, error)" level="2"/>
+            <contents name="timeout-handling" title="Timeout Handling" level="1"/>
+            <contents name="signals" title="Signals" level="1"/>
+        </page>
+        <class name="ViewHelper" href="viewhelper.html" status="internal" access="private" location="ViewHelper.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/ViewHelper.h" lineno="9">
+            <variable name="QString" fullname="ViewHelper::QString" href="viewhelper.html#QString-var" status="internal" access="private" location="ViewHelper.h" filepath="C:/Nivedita/FelgoApps/QuizMaster/ViewHelper.h" lineno="18" type="int" static="false"/>
+        </class>
+        <page name="quizmaster-viewhelper.html" href="quizmaster-viewhelper.html" status="active" location="quizmaster.qdoc" filepath="C:/Nivedita/FelgoApps/QuizMaster/docs/quizmaster.qdoc" lineno="503" documented="true" subtype="page" title="ViewHelper" fulltitle="ViewHelper" subtitle="" module="QuizMaster" brief="Stateless utility class â formats data for display in the QML UI">
+            <keyword name="viewhelper" title="ViewHelper"/>
+            <contents name="description" title="Description" level="1"/>
+            <contents name="invokable-methods" title="Invokable Methods" level="1"/>
+            <contents name="formattitle-qvariantmap-todo-qstring" title="formatTitle(QVariantMap todo) : QString" level="2"/>
+            <contents name="qml-usage" title="QML Usage" level="1"/>
+        </page>
+    </namespace>
+</INDEX>

@@ -1,0 +1,28 @@
+project             = QuizMaster
+description         = QuizMaster Application Documentation
+version             = 1.0.0
+
+# Source files to scan for documentation
+sources             = quizmaster.qdoc
+headers             = ../QuizQuestion.h \
+                      ../QuizManager.h  \
+                      ../RestApi.h      \
+                      ../DataModel.h    \
+                      ../AppLogic.h     \
+                      ../ViewHelper.h
+
+# Output format and destination
+outputdir           = html
+outputformats       = HTML
+
+# QDoc template style
+HTML.templatedir    = .
+
+# Navigation
+navigation.homepage = "quizmaster-index.html"
+
+# Disable Qt's default index links so standalone docs render cleanly
+indexes             =
+
+sourcedirs          = ..
+headerdirs          = ..

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<!-- quizmaster.qdoc -->
+  <title>QuizManager | quizmaster-index.html 1.0.0</title>
+</head>
+<body>
+<li><a href="quizmaster-index.html">quizmaster-index.html</a></li>
+<li>QuizManager</li>
+  <link rel="prev" href="quizmaster-quizquestion.html" />
+  <link rel="next" href="quizmaster-restapi.html" />
+<p class="naviNextPrevious headerNavi">
+<a class="prevPage" href="quizmaster-quizquestion.html">QuizQuestion</a>
+<a class="nextPage" href="quizmaster-restapi.html">RestApi</a>
+</p><p/>
+<div class="sidebar">
+<div class="toc">
+<h3><a name="toc">Contents</a></h3>
+<ul>
+<li class="level1"><a href="#description">Description</a></li>
+<li class="level1"><a href="#internal-timers">Internal Timers</a></li>
+<li class="level1"><a href="#question-bank-categories">Question Bank Categories</a></li>
+<li class="level1"><a href="#properties">Properties</a></li>
+<li class="level2"><a href="#currentindex-int">currentIndex : int</a></li>
+<li class="level2"><a href="#score-int">score : int</a></li>
+<li class="level2"><a href="#timeleft-int">timeLeft : int</a></li>
+<li class="level2"><a href="#answered-bool">answered : bool</a></li>
+<li class="level2"><a href="#selectedanswer-int">selectedAnswer : int</a></li>
+<li class="level2"><a href="#totalquestions-int">totalQuestions : int</a></li>
+<li class="level2"><a href="#currentquestion-qstring">currentQuestion : QString</a></li>
+<li class="level2"><a href="#currentanswers-qstringlist">currentAnswers : QStringList</a></li>
+<li class="level1"><a href="#invokable-methods">Invokable Methods</a></li>
+<li class="level2"><a href="#selectanswer-int-index">selectAnswer(int index)</a></li>
+<li class="level2"><a href="#resetquiz">resetQuiz()</a></li>
+<li class="level2"><a href="#answercolor-int-index-qstring">answerColor(int index) : QString</a></li>
+<li class="level2"><a href="#resultmessage-qstring">resultMessage() : QString</a></li>
+<li class="level2"><a href="#resultcolor-qstring">resultColor() : QString</a></li>
+<li class="level1"><a href="#signals">Signals</a></li>
+<li class="level1"><a href="#qml-usage">QML Usage</a></li>
+</ul>
+</div>
+<div class="sidebar-content" id="sidebar-content"></div></div>
+<h1 class="title">QuizManager</h1>
+<span class="subtitle"></span>
+<!-- $$$quizmaster-quizmanager.html-description -->
+<div class="descr"> <a name="details"></a>
+<a name="description"></a>
+<h2 id="description">Description</h2>
+<p><code>QuizManager</code> is the central <code>QObject</code> of the QuizMaster application. It owns the full question bank (15 questions across five categories), runs two internal <code>QTimer</code> instances, and exposes all quiz state to QML through <code>Q_PROPERTY</code> and <code>Q_INVOKABLE</code>.</p>
+<p>The QML layer never contains any game logic â it only reads properties, calls <code>Q_INVOKABLE</code> methods, and reacts to signals.</p>
+<a name="internal-timers"></a>
+<h2 id="internal-timers">Internal Timers</h2>
+<div class="table"><table class="generic" width="80%">
+ <thead><tr class="qt-style"><th >Timer</th><th >Interval</th><th >Purpose</th></tr></thead>
+<tr valign="top" class="odd"><td ><code>m_countdownTimer</code></td><td >1 000 ms</td><td >Decrements <code>timeLeft</code> every second; when it reaches 0 the question is auto-answered.</td></tr>
+<tr valign="top" class="even"><td ><code>m_nextTimer</code></td><td >1 200 ms</td><td >Single-shot delay between answer reveal and advancing to the next question.</td></tr>
+</table></div>
+<a name="question-bank-categories"></a>
+<h2 id="question-bank-categories">Question Bank Categories</h2>
+<ul>
+<li>Animals (2 questions)</li>
+<li>Countries (2 questions)</li>
+<li>Famous Personalities (2 questions)</li>
+<li>AI / Technology (2 questions)</li>
+<li>Mixed Advanced (2 questions)</li>
+<li>Original General Knowledge (5 questions)</li>
+</ul>
+<a name="properties"></a>
+<h2 id="properties">Properties</h2>
+<a name="currentindex-int"></a>
+<h3 id="currentindex-int">currentIndex : int</h3>
+<p>Zero-based index of the question currently being displayed. <br />
+ Notifier: <code>currentIndexChanged()</code></p>
+<a name="score-int"></a>
+<h3 id="score-int">score : int</h3>
+<p>Running count of correctly answered questions. <br />
+ Notifier: <code>scoreChanged()</code></p>
+<a name="timeleft-int"></a>
+<h3 id="timeleft-int">timeLeft : int</h3>
+<p>Seconds remaining on the countdown for the current question (0â15). <br />
+ Notifier: <code>timeLeftChanged()</code></p>
+<a name="answered-bool"></a>
+<h3 id="answered-bool">answered : bool</h3>
+<p><code>true</code> once the player has selected an answer or the timer has expired. <br />
+ Notifier: <code>answeredChanged()</code></p>
+<a name="selectedanswer-int"></a>
+<h3 id="selectedanswer-int">selectedAnswer : int</h3>
+<p>Index of the answer button the player tapped, or <code>-1</code> if none yet. <br />
+ Notifier: <code>selectedAnswerChanged()</code></p>
+<a name="totalquestions-int"></a>
+<h3 id="totalquestions-int">totalQuestions : int</h3>
+<p>Total number of questions in the bank. Constant â does not change at runtime.</p>
+<a name="currentquestion-qstring"></a>
+<h3 id="currentquestion-qstring">currentQuestion : QString</h3>
+<p>Full text of the question at <code>currentIndex</code>. <br />
+ Notifier: <code>currentIndexChanged()</code></p>
+<a name="currentanswers-qstringlist"></a>
+<h3 id="currentanswers-qstringlist">currentAnswers : QStringList</h3>
+<p>The four answer strings for the question at <code>currentIndex</code>. <br />
+ Notifier: <code>currentIndexChanged()</code></p>
+<a name="invokable-methods"></a>
+<h2 id="invokable-methods">Invokable Methods</h2>
+<a name="selectanswer-int-index"></a>
+<h3 id="selectanswer-int-index">selectAnswer(int index)</h3>
+<p>Records the player's choice. If <code>answered</code> is already <code>true</code> the call is ignored. Otherwise:</p>
+<ol class="1" type="1"><li>Sets <code>selectedAnswer</code> and <code>answered</code>.</li>
+<li>Increments <code>score</code> if <code>index</code> matches the correct answer.</li>
+<li>Starts <code>m_nextTimer</code> to auto-advance after 1.2 s.</li>
+</ol>
+<a name="resetquiz"></a>
+<h3 id="resetquiz">resetQuiz()</h3>
+<p>Resets all mutable state (<code>currentIndex</code>, <code>score</code>, <code>timeLeft</code>, <code>answered</code>, <code>selectedAnswer</code>) to their initial values and restarts <code>m_countdownTimer</code>. Called from <code>HomeScreen.qml</code> before starting a new game.</p>
+<a name="answercolor-int-index-qstring"></a>
+<h3 id="answercolor-int-index-qstring">answerColor(int index) : QString</h3>
+<p>Returns a hex colour string used by <code>QuizScreen.qml</code> to highlight answer buttons after an answer is given.</p>
+<div class="table"><table class="generic" width="70%">
+ <thead><tr class="qt-style"><th >Condition</th><th >Return value</th></tr></thead>
+<tr valign="top" class="odd"><td >Not yet answered</td><td ><code>&quot;#16213e&quot;</code> (dark blue)</td></tr>
+<tr valign="top" class="even"><td ><code>index</code> == correctIndex</td><td ><code>&quot;#27ae60&quot;</code> (green)</td></tr>
+<tr valign="top" class="odd"><td ><code>index</code> == selectedAnswer (wrong)</td><td ><code>&quot;#e74c3c&quot;</code> (red)</td></tr>
+<tr valign="top" class="even"><td >Any other button</td><td ><code>&quot;#16213e&quot;</code> (dark blue)</td></tr>
+</table></div>
+<p><b>Note: </b>QML bindings must reference <code>quizManager.answered</code> or <code>quizManager.selectedAnswer</code> in the same expression so that the binding engine re-evaluates the call when either property changes.</p>
+<a name="resultmessage-qstring"></a>
+<h3 id="resultmessage-qstring">resultMessage() : QString</h3>
+<p>Returns a performance string derived from the final score percentage.</p>
+<div class="table"><table class="generic" width="70%">
+ <thead><tr class="qt-style"><th >Score %</th><th >Message</th></tr></thead>
+<tr valign="top" class="odd"><td >100 %</td><td >&quot;Perfect Score!&quot;</td></tr>
+<tr valign="top" class="even"><td >â¥ 80 %</td><td >&quot;Excellent!&quot;</td></tr>
+<tr valign="top" class="odd"><td >â¥ 60 %</td><td >&quot;Good Job!&quot;</td></tr>
+<tr valign="top" class="even"><td >â¥ 40 %</td><td >&quot;Keep Practicing!&quot;</td></tr>
+<tr valign="top" class="odd"><td >&lt; 40 %</td><td >&quot;Better Luck Next Time!&quot;</td></tr>
+</table></div>
+<a name="resultcolor-qstring"></a>
+<h3 id="resultcolor-qstring">resultColor() : QString</h3>
+<p>Returns a hex colour string for the score circle on <code>ResultScreen.qml</code>.</p>
+<div class="table"><table class="generic" width="70%">
+ <thead><tr class="qt-style"><th >Score %</th><th >Colour</th></tr></thead>
+<tr valign="top" class="odd"><td >â¥ 80 %</td><td ><code>&quot;#27ae60&quot;</code> (green)</td></tr>
+<tr valign="top" class="even"><td >â¥ 50 %</td><td ><code>&quot;#f39c12&quot;</code> (orange)</td></tr>
+<tr valign="top" class="odd"><td >&lt; 50 %</td><td ><code>&quot;#e74c3c&quot;</code> (red)</td></tr>
+</table></div>
+<a name="signals"></a>
+<h2 id="signals">Signals</h2>
+<div class="table"><table class="generic" width="80%">
+ <thead><tr class="qt-style"><th >Signal</th><th >Emitted when</th></tr></thead>
+<tr valign="top" class="odd"><td ><code>currentIndexChanged()</code></td><td >Question index advances to next question</td></tr>
+<tr valign="top" class="even"><td ><code>scoreChanged()</code></td><td >Player selects a correct answer</td></tr>
+<tr valign="top" class="odd"><td ><code>timeLeftChanged()</code></td><td >Countdown timer ticks (every 1 s)</td></tr>
+<tr valign="top" class="even"><td ><code>answeredChanged()</code></td><td >Player taps an answer or timer expires</td></tr>
+<tr valign="top" class="odd"><td ><code>selectedAnswerChanged()</code></td><td >Player taps an answer button</td></tr>
+<tr valign="top" class="even"><td ><code>quizFinished()</code></td><td >All questions have been answered; navigate to ResultScreen</td></tr>
+</table></div>
+<a name="qml-usage"></a>
+<h2 id="qml-usage">QML Usage</h2>
+<p>Registered via <code>qmlRegisterType</code> in <code>main.cpp</code> and instantiated in <code>Main.qml</code>:</p>
+<pre class="cpp"><span class="comment">// Main.qml</span>
+import QuizApp <span class="number">1.0</span>
+
+App {
+    QuizManager { id: quizManager }
+    NavigationStack { id: navStack <span class="operator">.</span><span class="operator">.</span><span class="operator">.</span> }
+}</pre>
+<p>Accessed in child pages by referencing the <code>quizManager</code> id directly:</p>
+<pre class="cpp"><span class="comment">// QuizScreen.qml  â reactive colour binding</span>
+color: (quizManager<span class="operator">.</span>answered <span class="operator">|</span><span class="operator">|</span> quizManager<span class="operator">.</span>selectedAnswer <span class="operator">&gt;</span><span class="operator">=</span> <span class="number">0</span>)
+       <span class="operator">?</span> quizManager<span class="operator">.</span>answerColor(index)
+       : <span class="string">&quot;#16213e&quot;</span></pre>
+</div>
+<!-- @@@quizmaster-quizmanager.html -->
+<p class="naviNextPrevious footerNavi">
+<a class="prevPage" href="quizmaster-quizquestion.html">QuizQuestion</a>
+<a class="nextPage" href="quizmaster-restapi.html">RestApi</a>
+</p>
+</body>
+</html>
