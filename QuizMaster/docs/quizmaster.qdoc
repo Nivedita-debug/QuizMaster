@@ -10,25 +10,30 @@
     QuizMaster is a Felgo/Qt Quick quiz application in which all business logic
     is implemented in C++ and exposed to QML purely through properties, signals,
     and \c Q_INVOKABLE methods.  The QML layer contains only layout and visual
-    code.
+    code.  Quiz questions and settings are loaded at runtime from
+    \c assets/quiz_data.json (or the compiled-in Qt resource fallback).
 
     \section1 Architecture
 
     \code
-    ┌─────────────────────────────────────────────────────┐
-    │  QML Layer  (UI only)                               │
-    │  Main.qml · HomeScreen · QuizScreen · ResultScreen  │
-    └────────────────┬────────────────────────────────────┘
-                     │  properties / signals / invokables
-    ┌────────────────▼────────────────────────────────────┐
-    │  C++ Layer  (logic & data)                          │
-    │                                                     │
-    │  QuizManager ◄── QuizQuestion                       │
-    │                                                     │
-    │  AppLogic ──► DataModel ──► RestApi                 │
-    │                                                     │
-    │  ViewHelper  (stateless utilities)                  │
-    └─────────────────────────────────────────────────────┘
+    ┌──────────────────────────────────────────────────────────────────┐
+    │  QML Layer  (UI only)                                            │
+    │  Main.qml · HomeScreen · QuizScreen · ResultScreen              │
+    │  IntellectScreen · LoginPage · ProfilePage                      │
+    │  QuizResult · TodoListPage · TodoDetailPage                     │
+    └───────────────────────┬──────────────────────────────────────────┘
+                            │  properties / signals / invokables
+    ┌───────────────────────▼──────────────────────────────────────────┐
+    │  C++ Layer  (logic & data)                                       │
+    │                                                                  │
+    │  QuizManager ◄── QuizQuestion   (quiz engine + intellect level)  │
+    │                                                                  │
+    │  AppLogic ──► DataModel ──► RestApi  (todo / login features)     │
+    │                                                                  │
+    │  ViewHelper    (stateless UI formatting)                         │
+    │  Logger        (rotating file + stderr log handler)              │
+    │  LogCategories (one QLoggingCategory per module)                 │
+    └──────────────────────────────────────────────────────────────────┘
     \endcode
 
     \section1 Class Index
@@ -36,21 +41,29 @@
     \table 70%
     \header \li Class / Struct      \li Role
     \row \li \l {QuizQuestion}      \li Plain data struct for one quiz question
-    \row \li \l {QuizManager}       \li Quiz engine — timer, scoring, state machine
+    \row \li \l {QuizManager}       \li Quiz engine — JSON loader, timer, scoring, intellect level
     \row \li \l {RestApi}           \li HTTP GET / POST wrapper (QNetworkAccessManager)
     \row \li \l {DataModel}         \li Owns app data; cache (QSettings) + network (RestApi)
     \row \li \l {AppLogic}          \li Action dispatcher between QML UI and DataModel
     \row \li \l {ViewHelper}        \li Stateless UI formatting utilities
+    \row \li \l {Logger}            \li Custom Qt message handler — rotating log file + stderr
+    \row \li \l {LogCategories}     \li Per-module QLoggingCategory declarations
     \endtable
 
     \section1 QML File Index
 
     \table 70%
     \header \li File                \li Role
-    \row \li Main.qml               \li App root — creates QuizManager, NavigationStack
+    \row \li Main.qml               \li App root — QuizManager instance, NavigationStack
     \row \li HomeScreen.qml         \li Welcome screen — title and Start Quiz button
-    \row \li QuizScreen.qml         \li Question display, answer buttons, timer bar
-    \row \li ResultScreen.qml       \li Final score, result message, Play Again / Home
+    \row \li QuizScreen.qml         \li Question display, answer buttons, category badge, timer bar
+    \row \li ResultScreen.qml       \li Final score circle, result message, Play Again / Home
+    \row \li IntellectScreen.qml    \li Full-page Intellect Level reveal with particles and stars
+    \row \li LoginPage.qml          \li Login form (e-mail + password) — delegates to AppLogic.login()
+    \row \li ProfilePage.qml        \li User profile view
+    \row \li QuizResult.qml         \li Alternative / summary result view
+    \row \li TodoListPage.qml       \li Displays the fetched todo list from DataModel
+    \row \li TodoDetailPage.qml     \li Displays detail for a single todo item
     \endtable
 */
 
@@ -69,16 +82,26 @@
 
     \c QuizQuestion is a simple C++ \c struct with no logic.  It is used
     exclusively by \l {QuizManager} to store the quiz question bank loaded
-    at startup.
+    at startup from \c quiz_data.json.  All fields use brace-initialisation.
 
     \section1 Members
 
     \table 80%
-    \header \li Field          \li Type          \li Description
-    \row \li \c question       \li QString        \li The full text of the question displayed to the user.
-    \row \li \c answers        \li QStringList    \li Exactly four answer strings, shown as selectable buttons.
-    \row \li \c correctIndex   \li int            \li Zero-based index into \c answers that identifies the correct choice.
+    \header \li Field          \li Type          \li Default  \li Description
+    \row \li \c question       \li QString        \li \c {}    \li The full text of the question displayed to the user.
+    \row \li \c answers        \li QStringList    \li \c {}    \li Exactly four answer strings shown as selectable buttons.
+    \row \li \c correctIndex   \li int32_t        \li \c -1    \li Zero-based index into \c answers that identifies the correct choice.
+    \row \li \c category       \li QString        \li \c {}    \li Category name matching one entry in the \c categories array of \c quiz_data.json (e.g. \c "Animals", \c "Countries", \c "Personalities", \c "Technology", \c "Mixed").
     \endtable
+
+    \section1 Validation Rules (enforced by QuizManager::loadFromJson)
+
+    \list
+        \li \c question must not be empty.
+        \li \c answers must contain exactly 4 entries.
+        \li \c correctIndex must be in the range [0, 3].
+        \li \c category must match a name defined in the \c categories array.
+    \endlist
 
     \section1 Example
 
@@ -87,6 +110,7 @@
     q.question     = "Which animal has three hearts?";
     q.answers      = {"Octopus", "Shark", "Dolphin", "Whale"};
     q.correctIndex = 0;   // "Octopus"
+    q.category     = "Animals";
     \endcode
 */
 
@@ -99,69 +123,73 @@
 
     \keyword QuizManager
 
-    \brief The core quiz engine — manages timer, scoring, question sequencing, and answer evaluation.
+    \brief The core quiz engine — JSON data loader, countdown timer, scoring, and intellect level calculation.
 
     \section1 Description
 
     \c QuizManager is the central \c QObject of the QuizMaster application.
-    It owns the full question bank (15 questions across five categories),
-    runs two internal \c QTimer instances, and exposes all quiz state to
-    QML through \c Q_PROPERTY and \c Q_INVOKABLE.
+    At construction it resolves and parses \c quiz_data.json, configures two
+    internal \c QTimer instances, and starts the countdown.  All quiz state is
+    exposed to QML through \c Q_PROPERTY and \c Q_INVOKABLE.
 
     The QML layer never contains any game logic — it only reads properties,
     calls \c Q_INVOKABLE methods, and reacts to signals.
 
+    \section1 JSON Data File
+
+    Questions and settings are loaded from \c quiz_data.json.  The file is
+    resolved in the following priority order:
+
+    \list 1
+        \li External file alongside the executable (enables OTA updates).
+        \li Deployed \c assets/ folder (development builds).
+        \li Release install layout.
+        \li Qt resource compiled into the binary (\c {:/assets/quiz_data.json}).
+    \endlist
+
+    The JSON root object must contain:
+    \list
+        \li \c settings — object with optional keys \c timerSeconds (default 15)
+            and \c autoAdvanceDelayMs (default 1200).
+        \li \c categories — array of category objects, each with at least a
+            \c name key and optional \c color, \c darkColor, \c emoji fields.
+        \li \c questions — array of question objects parsed into \l {QuizQuestion}.
+    \endlist
+
     \section1 Internal Timers
 
     \table 80%
-    \header \li Timer             \li Interval  \li Purpose
-    \row \li \c m_countdownTimer  \li 1 000 ms  \li Decrements \c timeLeft every second; when it reaches 0 the question is auto-answered.
-    \row \li \c m_nextTimer       \li 1 200 ms  \li Single-shot delay between answer reveal and advancing to the next question.
+    \header \li Timer             \li Interval                           \li Purpose
+    \row \li \c m_countdownTimer  \li 1 000 ms                           \li Decrements \c timeLeft every second; when it reaches 0 the question is auto-skipped.
+    \row \li \c m_nextTimer       \li \c autoAdvanceDelayMs (default 1 200 ms) \li Single-shot delay between answer reveal and advancing to the next question.
     \endtable
-
-    \section1 Question Bank Categories
-
-    \list
-        \li Animals (2 questions)
-        \li Countries (2 questions)
-        \li Famous Personalities (2 questions)
-        \li AI / Technology (2 questions)
-        \li Mixed Advanced (2 questions)
-        \li Original General Knowledge (5 questions)
-    \endlist
 
     \section1 Properties
 
-    \section2 currentIndex : int
-    Zero-based index of the question currently being displayed.
-    \br Notifier: \c currentIndexChanged()
+    \section2 Quiz State Properties
 
-    \section2 score : int
-    Running count of correctly answered questions.
-    \br Notifier: \c scoreChanged()
+    \table 90%
+    \header \li Property          \li Type        \li Notifier               \li Description
+    \row \li \c currentIndex      \li int         \li currentIndexChanged()   \li Zero-based index of the question currently displayed.
+    \row \li \c score             \li int         \li scoreChanged()          \li Running count of correctly answered questions.
+    \row \li \c timeLeft          \li int         \li timeLeftChanged()       \li Seconds remaining on the countdown (0 – timerSeconds).
+    \row \li \c answered          \li bool        \li answeredChanged()       \li \c true once the player has selected an answer or the timer expired.
+    \row \li \c selectedAnswer    \li int         \li selectedAnswerChanged() \li Index of the tapped answer, or \c -1 if none yet.
+    \row \li \c totalQuestions    \li int         \li dataLoaded()            \li Total number of questions loaded from JSON.
+    \row \li \c currentQuestion   \li QString     \li currentIndexChanged()   \li Full text of the question at \c currentIndex.
+    \row \li \c currentAnswers    \li QStringList \li currentIndexChanged()   \li The four answer strings for the question at \c currentIndex.
+    \row \li \c currentCategory   \li QString     \li currentIndexChanged()   \li Category name of the question at \c currentIndex.
+    \endtable
 
-    \section2 timeLeft : int
-    Seconds remaining on the countdown for the current question (0–15).
-    \br Notifier: \c timeLeftChanged()
+    \section2 Configuration / Data Properties
 
-    \section2 answered : bool
-    \c true once the player has selected an answer or the timer has expired.
-    \br Notifier: \c answeredChanged()
-
-    \section2 selectedAnswer : int
-    Index of the answer button the player tapped, or \c -1 if none yet.
-    \br Notifier: \c selectedAnswerChanged()
-
-    \section2 totalQuestions : int
-    Total number of questions in the bank. Constant — does not change at runtime.
-
-    \section2 currentQuestion : QString
-    Full text of the question at \c currentIndex.
-    \br Notifier: \c currentIndexChanged()
-
-    \section2 currentAnswers : QStringList
-    The four answer strings for the question at \c currentIndex.
-    \br Notifier: \c currentIndexChanged()
+    \table 90%
+    \header \li Property       \li Type        \li Notifier     \li Description
+    \row \li \c categories     \li QVariantList \li dataLoaded() \li List of category objects as loaded from the JSON \c categories array.
+    \row \li \c timerSeconds   \li int         \li dataLoaded() \li Per-question countdown duration in seconds (from JSON \c settings).
+    \row \li \c dataReady      \li bool        \li dataLoaded() \li \c true when JSON has been parsed successfully and the quiz is ready.
+    \row \li \c loadError      \li QString     \li dataLoaded() \li Human-readable error message if loading failed; empty on success.
+    \endtable
 
     \section1 Invokable Methods
 
@@ -170,31 +198,49 @@
     is ignored.  Otherwise:
     \list 1
         \li Sets \c selectedAnswer and \c answered.
-        \li Increments \c score if \c index matches the correct answer.
-        \li Starts \c m_nextTimer to auto-advance after 1.2 s.
+        \li Increments \c score if \c index matches \c correctIndex.
+        \li Emits \c scoreChanged() (only on a correct answer).
+        \li Emits \c selectedAnswerChanged() and \c answeredChanged().
+        \li Starts \c m_nextTimer to auto-advance after \c autoAdvanceDelayMs.
     \endlist
 
     \section2 resetQuiz()
-    Resets all mutable state (\c currentIndex, \c score, \c timeLeft,
-    \c answered, \c selectedAnswer) to their initial values and restarts
-    \c m_countdownTimer.  Called from \c HomeScreen.qml before starting a
-    new game.
+    Stops both timers, resets \c currentIndex, \c score, \c timeLeft,
+    \c answered, and \c selectedAnswer to their initial values, emits all
+    five notifier signals, then restarts \c m_countdownTimer.
 
     \section2 answerColor(int index) : QString
     Returns a hex colour string used by \c QuizScreen.qml to highlight
     answer buttons after an answer is given.
 
     \table 70%
-    \header \li Condition                         \li Return value
-    \row \li Not yet answered                     \li \c "#16213e" (dark blue)
-    \row \li \c index == correctIndex             \li \c "#27ae60" (green)
-    \row \li \c index == selectedAnswer (wrong)   \li \c "#e74c3c" (red)
-    \row \li Any other button                     \li \c "#16213e" (dark blue)
+    \header \li Condition                          \li Colour
+    \row \li Not yet answered                      \li \c "#1e2d45" (dark blue)
+    \row \li \c index == correctIndex              \li \c "#27ae60" (green)
+    \row \li \c index == selectedAnswer (wrong)    \li \c "#e74c3c" (red)
+    \row \li Any other button after answering      \li \c "#1e2d45" (dark blue)
     \endtable
 
     \note QML bindings must reference \c quizManager.answered or
-    \c quizManager.selectedAnswer in the same expression so that the binding
+    \c quizManager.selectedAnswer in the same expression so the binding
     engine re-evaluates the call when either property changes.
+
+    \section2 categoryColor(QString cat) : QString
+    Returns the primary colour hex string for the given category name,
+    read from the \c color field of the matching \c categories entry.
+    Falls back to \c "#e94560" if the category is not found.
+
+    \section2 categoryEmoji(QString cat) : QString
+    Returns the emoji string for the given category name from the JSON
+    \c categories entry.  Falls back to \c "?" if not found.
+
+    \section2 categoryDarkColor(QString cat) : QString
+    Returns the dark variant colour hex string for the given category
+    from the JSON \c darkColor field.  Falls back to \c "#1a1a2e".
+
+    \section2 categoryGradientBottom(QString cat) : QString
+    Returns the fixed gradient bottom colour \c "#1a1a2e" used as the
+    lower stop of category background gradients in \c QuizScreen.qml.
 
     \section2 resultMessage() : QString
     Returns a performance string derived from the final score percentage.
@@ -218,16 +264,74 @@
     \row \li < 50 %         \li \c "#e74c3c" (red)
     \endtable
 
+    \section2 intellectLevel() : QString
+    Returns the player's Intellect Level title based on final score percentage.
+
+    \table 70%
+    \header \li Score %   \li Level
+    \row \li 100 %        \li "Grandmaster"
+    \row \li ≥ 80 %       \li "Expert"
+    \row \li ≥ 60 %       \li "Scholar"
+    \row \li ≥ 40 %       \li "Apprentice"
+    \row \li ≥ 20 %       \li "Novice"
+    \row \li < 20 %       \li "Beginner"
+    \endtable
+
+    \section2 intellectEmoji() : QString
+    Returns the emoji icon for the current intellect tier.
+
+    \table 70%
+    \header \li Level         \li Emoji
+    \row \li Grandmaster      \li 🏆
+    \row \li Expert           \li 🥇
+    \row \li Scholar          \li 📚
+    \row \li Apprentice       \li 🎯
+    \row \li Novice           \li 🌱
+    \row \li Beginner         \li 🐣
+    \endtable
+
+    \section2 intellectDescription() : QString
+    Returns a short motivational description string for the current tier.
+    Non-empty for all six tiers.
+
+    \section2 intellectColor() : QString
+    Returns a hex colour string representing the tier's theme colour.
+
+    \table 70%
+    \header \li Level         \li Colour
+    \row \li Grandmaster      \li \c "#f1c40f" (gold)
+    \row \li Expert           \li \c "#27ae60" (green)
+    \row \li Scholar          \li \c "#2980b9" (blue)
+    \row \li Apprentice       \li \c "#8e44ad" (purple)
+    \row \li Novice           \li \c "#e67e22" (orange)
+    \row \li Beginner         \li \c "#e74c3c" (red)
+    \endtable
+
+    \section2 intellectStars() : int
+    Returns the star count (1–6) for the current intellect tier.
+
+    \table 70%
+    \header \li Level         \li Stars
+    \row \li Grandmaster      \li 6
+    \row \li Expert           \li 5
+    \row \li Scholar          \li 4
+    \row \li Apprentice       \li 3
+    \row \li Novice           \li 2
+    \row \li Beginner         \li 1
+    \endtable
+
     \section1 Signals
 
     \table 80%
-    \header \li Signal                  \li Emitted when
-    \row \li \c currentIndexChanged()   \li Question index advances to next question
-    \row \li \c scoreChanged()          \li Player selects a correct answer
-    \row \li \c timeLeftChanged()       \li Countdown timer ticks (every 1 s)
-    \row \li \c answeredChanged()       \li Player taps an answer or timer expires
-    \row \li \c selectedAnswerChanged() \li Player taps an answer button
-    \row \li \c quizFinished()          \li All questions have been answered; navigate to ResultScreen
+    \header \li Signal                    \li Emitted when
+    \row \li \c currentIndexChanged()     \li Question advances, or resetQuiz() is called.
+    \row \li \c scoreChanged()            \li Player selects a correct answer.
+    \row \li \c timeLeftChanged()         \li Countdown timer ticks (every 1 s).
+    \row \li \c answeredChanged()         \li Player taps an answer or timer expires.
+    \row \li \c selectedAnswerChanged()   \li Player taps an answer button, or reset.
+    \row \li \c quizFinished()            \li All questions answered; QML should navigate to ResultScreen.
+    \row \li \c dataLoaded()             \li JSON parsed successfully; all data properties are ready.
+    \row \li \c dataLoadFailed(QString)   \li JSON could not be loaded or parsed; argument is the error message.
     \endtable
 
     \section1 QML Usage
@@ -241,17 +345,25 @@
 
     App {
         QuizManager { id: quizManager }
-        NavigationStack { id: navStack ... }
+
+        Connections {
+            target: quizManager
+            onQuizFinished: navStack.push(Qt.resolvedUrl("pages/ResultScreen.qml"))
+        }
+
+        NavigationStack {
+            id: navStack
+            initialPage: HomeScreen {}
+        }
     }
     \endcode
 
-    Accessed in child pages by referencing the \c quizManager id directly:
+    Category-coloured answer button example from \c QuizScreen.qml:
 
     \code
-    // QuizScreen.qml  — reactive colour binding
     color: (quizManager.answered || quizManager.selectedAnswer >= 0)
            ? quizManager.answerColor(index)
-           : "#16213e"
+           : "#1e2d45"
     \endcode
 */
 
@@ -291,7 +403,7 @@
     \l {DataModel::isBusy} {DataModel.isBusy}.
     \br Notifier: \c busyChanged()
 
-    \section2 maxRequestTimeout : int
+    \section2 maxRequestTimeout : int  [read/write]
     Maximum milliseconds to wait before aborting a request.  Default: \c 5000.
     \br Notifier: \c maxRequestTimeoutChanged()
 
@@ -321,7 +433,7 @@
     \table 70%
     \header \li Signal                      \li Emitted when
     \row \li \c busyChanged()               \li A request starts or completes
-    \row \li \c maxRequestTimeoutChanged()  \li \c setMaxRequestTimeout() is called with a new value
+    \row \li \c maxRequestTimeoutChanged()  \li setMaxRequestTimeout() is called with a new value
     \endtable
 */
 
@@ -469,7 +581,7 @@
 
     \section2 login(QString username, QString password)
     Entry point for authentication.  Credentials can be validated here before
-    delegating to \l {DataModel::login} {DataModel.login()}.  Password
+    delegating to \l {DataModel::login} {DataModel.login()}.  The \c password
     parameter is intentionally unused in the current implementation —
     extend here to add real auth logic.
 
@@ -504,6 +616,7 @@
     \page quizmaster-viewhelper.html
     \title ViewHelper
     \previouspage quizmaster-applogic.html
+    \nextpage quizmaster-logger.html
 
     \keyword ViewHelper
 
@@ -512,8 +625,8 @@
     \section1 Description
 
     \c ViewHelper contains pure formatting functions with no side effects and
-    no internal state.  It replaces \c ViewHelper.qml and is exposed to QML
-    as the context property \c viewHelper.
+    no internal state.  It is exposed to QML as the context property
+    \c viewHelper.
 
     Additional display-formatting functions should be added here rather than
     in QML files, to keep all formatting logic in C++ and under version
@@ -537,6 +650,147 @@
     // In any QML page — display a todo's formatted title
     AppText {
         text: viewHelper.formatTitle(todo)
+    }
+    \endcode
+*/
+
+
+/*!
+    \page quizmaster-logger.html
+    \title Logger
+    \previouspage quizmaster-viewhelper.html
+    \nextpage quizmaster-logcategories.html
+
+    \keyword Logger
+
+    \brief Custom Qt message handler — writes timestamped log lines to a rotating file and stderr.
+
+    \section1 Description
+
+    \c Logger installs a custom Qt message handler via \c qInstallMessageHandler.
+    It replaces the default Qt logging output with:
+
+    \list
+        \li Timestamped, level-tagged lines written to a rotating log file on disk.
+        \li Mirrored output to \c stderr (visible in Qt Creator's Application Output pane).
+        \li Automatic suppression of \c qCDebug() calls in Release builds (standard Qt behaviour).
+        \li Log rotation — at most \c MAX_LOG_FILES (5) files are kept.
+    \endlist
+
+    \c Logger is not a \c QObject and has no instance state exposed to QML.
+
+    \section1 Initialisation
+
+    Call \c Logger::install() once in \c main() \b before \c engine.load():
+
+    \code
+    int main(int argc, char *argv[])
+    {
+        QGuiApplication app(argc, argv);
+        Logger::install();          // <-- must be first
+        // ... engine setup ...
+    }
+    \endcode
+
+    Call \c Logger::shutdown() at the end of \c main() to flush and close the
+    log file cleanly:
+
+    \code
+        Logger::shutdown();
+        return app.exec();
+    }
+    \endcode
+
+    \section1 Static Methods
+
+    \section2 install()
+    Installs the custom message handler.  Creates the log directory and opens
+    the current log file.  Triggers \c rotateLogs() to enforce the
+    \c MAX_LOG_FILES limit.
+
+    \section2 shutdown()
+    Restores the default Qt message handler and closes the log file stream.
+
+    \section2 logFilePath() : QString
+    Returns the absolute path of the currently active log file.
+
+    \section1 Log File Location
+
+    The log directory is derived from \c QStandardPaths::AppDataLocation.
+    Files are named \c quizmaster_YYYY-MM-DD_HH-MM-SS.log.  At most
+    \b 5 files are retained; older files are deleted automatically.
+
+    \section1 Usage in C++
+
+    After \c Logger::install(), use standard Qt categorical logging macros
+    anywhere in the codebase (see also \l {LogCategories}):
+
+    \code
+    qCDebug   (lcQuizManager) << "Timer started — timeLeft:" << m_timeLeft;
+    qCInfo    (lcRestApi)     << "GET" << url;
+    qCWarning (lcDataModel)   << "Cache miss for key" << key;
+    qCCritical(lcApp)         << "Engine failed to load QML";
+    \endcode
+*/
+
+
+/*!
+    \page quizmaster-logcategories.html
+    \title LogCategories
+    \previouspage quizmaster-logger.html
+
+    \keyword LogCategories
+
+    \brief Per-module QLoggingCategory declarations — one category per C++ class.
+
+    \section1 Description
+
+    \c LogCategories.h declares one \c QLoggingCategory for each major module
+    using the \c Q_DECLARE_LOGGING_CATEGORY macro.  The matching
+    \c Q_LOGGING_CATEGORY definitions live in \c LogCategories.cpp.
+
+    Using separate categories allows log output to be filtered per module at
+    runtime (via \c QT_LOGGING_RULES environment variable or
+    \c qtlogging.ini) without recompiling.
+
+    \section1 Available Categories
+
+    \table 70%
+    \header \li Category identifier   \li Module
+    \row \li \c lcApp                 \li Application startup / \c main.cpp
+    \row \li \c lcQuizManager         \li Quiz engine (\c QuizManager)
+    \row \li \c lcRestApi             \li Network layer (\c RestApi)
+    \row \li \c lcDataModel           \li Data store / cache (\c DataModel)
+    \row \li \c lcAppLogic            \li Action dispatcher (\c AppLogic)
+    \row \li \c lcViewHelper          \li Formatting utilities (\c ViewHelper)
+    \endtable
+
+    \section1 Filtering Examples
+
+    Suppress all debug output except the quiz engine:
+
+    \code
+    QT_LOGGING_RULES="*.debug=false;lcQuizManager.debug=true"
+    \endcode
+
+    Silence the network layer entirely:
+
+    \code
+    QT_LOGGING_RULES="lcRestApi=false"
+    \endcode
+
+    \section1 Usage
+
+    Include \c LogCategories.h in any \c .cpp file that uses \c qCDebug,
+    \c qCInfo, \c qCWarning, or \c qCCritical:
+
+    \code
+    #include "LogCategories.h"
+
+    void QuizManager::resetQuiz()
+    {
+        qCInfo(lcQuizManager) << "Quiz reset";
+        // ...
     }
     \endcode
 */
