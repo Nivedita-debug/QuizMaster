@@ -159,8 +159,8 @@
     \section1 Internal Timers
 
     \table 80%
-    \header \li Timer             \li Interval                           \li Purpose
-    \row \li \c m_countdownTimer  \li 1 000 ms                           \li Decrements \c timeLeft every second; when it reaches 0 the question is auto-skipped.
+    \header \li Timer             \li Interval                                \li Purpose
+    \row \li \c m_countdownTimer  \li 1 000 ms                                \li Decrements \c timeLeft every second; when it reaches 0 the question is auto-skipped.
     \row \li \c m_nextTimer       \li \c autoAdvanceDelayMs (default 1 200 ms) \li Single-shot delay between answer reveal and advancing to the next question.
     \endtable
 
@@ -184,11 +184,11 @@
     \section2 Configuration / Data Properties
 
     \table 90%
-    \header \li Property       \li Type        \li Notifier     \li Description
-    \row \li \c categories     \li QVariantList \li dataLoaded() \li List of category objects as loaded from the JSON \c categories array.
-    \row \li \c timerSeconds   \li int         \li dataLoaded() \li Per-question countdown duration in seconds (from JSON \c settings).
-    \row \li \c dataReady      \li bool        \li dataLoaded() \li \c true when JSON has been parsed successfully and the quiz is ready.
-    \row \li \c loadError      \li QString     \li dataLoaded() \li Human-readable error message if loading failed; empty on success.
+    \header \li Property       \li Type         \li Notifier     \li Description
+    \row \li \c categories     \li QVariantList  \li dataLoaded() \li List of category objects as loaded from the JSON \c categories array.
+    \row \li \c timerSeconds   \li int          \li dataLoaded() \li Per-question countdown duration in seconds (from JSON \c settings).
+    \row \li \c dataReady      \li bool         \li dataLoaded() \li \c true when JSON has been parsed successfully and the quiz is ready.
+    \row \li \c loadError      \li QString      \li dataLoaded() \li Human-readable error message if loading failed; empty on success.
     \endtable
 
     \section1 Invokable Methods
@@ -329,8 +329,8 @@
     \row \li \c timeLeftChanged()         \li Countdown timer ticks (every 1 s).
     \row \li \c answeredChanged()         \li Player taps an answer or timer expires.
     \row \li \c selectedAnswerChanged()   \li Player taps an answer button, or reset.
-    \row \li \c quizFinished()            \li All questions answered; QML should navigate to ResultScreen.
-    \row \li \c dataLoaded()             \li JSON parsed successfully; all data properties are ready.
+    \row \li \c quizFinished()            \li All questions answered; QML navigates to ResultScreen.
+    \row \li \c dataLoaded()              \li JSON parsed successfully; all data properties are ready.
     \row \li \c dataLoadFailed(QString)   \li JSON could not be loaded or parsed; argument is the error message.
     \endtable
 
@@ -432,8 +432,8 @@
 
     \table 70%
     \header \li Signal                      \li Emitted when
-    \row \li \c busyChanged()               \li A request starts or completes
-    \row \li \c maxRequestTimeoutChanged()  \li setMaxRequestTimeout() is called with a new value
+    \row \li \c busyChanged()               \li A request starts or completes.
+    \row \li \c maxRequestTimeoutChanged()  \li setMaxRequestTimeout() is called with a new value.
     \endtable
 */
 
@@ -674,7 +674,7 @@
         \li Timestamped, level-tagged lines written to a rotating log file on disk.
         \li Mirrored output to \c stderr (visible in Qt Creator's Application Output pane).
         \li Automatic suppression of \c qCDebug() calls in Release builds (standard Qt behaviour).
-        \li Log rotation — at most \c MAX_LOG_FILES (5) files are kept.
+        \li Log rotation — at most \c MAX_LOG_FILES (5) files are kept on disk.
     \endlist
 
     \c Logger is not a \c QObject and has no instance state exposed to QML.
@@ -687,15 +687,8 @@
     int main(int argc, char *argv[])
     {
         QGuiApplication app(argc, argv);
-        Logger::install();          // <-- must be first
+        Logger::install();          // <-- must be called first
         // ... engine setup ...
-    }
-    \endcode
-
-    Call \c Logger::shutdown() at the end of \c main() to flush and close the
-    log file cleanly:
-
-    \code
         Logger::shutdown();
         return app.exec();
     }
@@ -704,8 +697,8 @@
     \section1 Static Methods
 
     \section2 install()
-    Installs the custom message handler.  Creates the log directory and opens
-    the current log file.  Triggers \c rotateLogs() to enforce the
+    Installs the custom message handler.  Creates the log directory, opens
+    the current log file, and calls \c rotateLogs() to enforce the
     \c MAX_LOG_FILES limit.
 
     \section2 shutdown()
@@ -750,8 +743,8 @@
     \c Q_LOGGING_CATEGORY definitions live in \c LogCategories.cpp.
 
     Using separate categories allows log output to be filtered per module at
-    runtime (via \c QT_LOGGING_RULES environment variable or
-    \c qtlogging.ini) without recompiling.
+    runtime via the \c QT_LOGGING_RULES environment variable or
+    \c qtlogging.ini without recompiling.
 
     \section1 Available Categories
 
