@@ -345,6 +345,98 @@ QString QuizManager::resultColor() const
     }
 }
 
+// ── Intellect level helpers ────────────────────────────────────
+// Six tiers based on score percentage:
+//   100%        → Grandmaster
+//   80–99%      → Expert
+//   60–79%      → Scholar
+//   40–59%      → Apprentice
+//   20–39%      → Novice
+//    0–19%      → Beginner
+
+QString QuizManager::intellectLevel() const
+{
+    const double pct{static_cast<double>(m_score) / static_cast<double>(m_questions.size())};
+    if (pct == 1.0) {
+        return QStringLiteral("Grandmaster");
+    } else if (pct >= 0.8) {
+        return QStringLiteral("Expert");
+    } else if (pct >= 0.6) {
+        return QStringLiteral("Scholar");
+    } else if (pct >= 0.4) {
+        return QStringLiteral("Apprentice");
+    } else if (pct >= 0.2) {
+        return QStringLiteral("Novice");
+    } else {
+        return QStringLiteral("Beginner");
+    }
+}
+
+QString QuizManager::intellectEmoji() const
+{
+    const double pct{static_cast<double>(m_score) / static_cast<double>(m_questions.size())};
+    if (pct == 1.0) {
+        return QStringLiteral("🏆");
+    } else if (pct >= 0.8) {
+        return QStringLiteral("🥇");
+    } else if (pct >= 0.6) {
+        return QStringLiteral("📚");
+    } else if (pct >= 0.4) {
+        return QStringLiteral("🎯");
+    } else if (pct >= 0.2) {
+        return QStringLiteral("🌱");
+    } else {
+        return QStringLiteral("🐣");
+    }
+}
+
+QString QuizManager::intellectDescription() const
+{
+    const double pct{static_cast<double>(m_score) / static_cast<double>(m_questions.size())};
+    if (pct == 1.0) {
+        return QStringLiteral("Flawless. You are in the top 1% of quiz champions.");
+    } else if (pct >= 0.8) {
+        return QStringLiteral("Outstanding recall and reasoning. Truly impressive.");
+    } else if (pct >= 0.6) {
+        return QStringLiteral("Strong academic aptitude. Keep pushing your limits.");
+    } else if (pct >= 0.4) {
+        return QStringLiteral("Good foundation. A little more study goes a long way.");
+    } else if (pct >= 0.2) {
+        return QStringLiteral("Early learner with real potential. Keep going!");
+    } else {
+        return QStringLiteral("Every expert was once a beginner. Start your journey!");
+    }
+}
+
+QString QuizManager::intellectColor() const
+{
+    const double pct{static_cast<double>(m_score) / static_cast<double>(m_questions.size())};
+    if (pct == 1.0) {
+        return QStringLiteral("#f1c40f");   // gold
+    } else if (pct >= 0.8) {
+        return QStringLiteral("#27ae60");   // green
+    } else if (pct >= 0.6) {
+        return QStringLiteral("#2980b9");   // blue
+    } else if (pct >= 0.4) {
+        return QStringLiteral("#8e44ad");   // purple
+    } else if (pct >= 0.2) {
+        return QStringLiteral("#e67e22");   // orange
+    } else {
+        return QStringLiteral("#e74c3c");   // red
+    }
+}
+
+int QuizManager::intellectStars() const
+{
+    const double pct{static_cast<double>(m_score) / static_cast<double>(m_questions.size())};
+    if (pct == 1.0)       { return 6; }
+    else if (pct >= 0.8)  { return 5; }
+    else if (pct >= 0.6)  { return 4; }
+    else if (pct >= 0.4)  { return 3; }
+    else if (pct >= 0.2)  { return 2; }
+    else                  { return 1; }
+}
+
 // ── Getters ────────────────────────────────────────────────────
 int32_t      QuizManager::currentIndex()   const { return m_currentIndex; }
 int32_t      QuizManager::score()          const { return m_score; }

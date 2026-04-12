@@ -9,20 +9,17 @@ Page {
     navigationBarHidden: true
 
     // ── Current category colours (from C++) ───────────────────
-    property string catColor:  quizManager.categoryColor(quizManager.currentCategory)
-    property string catEmoji:  quizManager.categoryEmoji(quizManager.currentCategory)
-    property string catName:   quizManager.currentCategory
+    property string catColor: quizManager.categoryColor(quizManager.currentCategory)
+    property string catEmoji: quizManager.categoryEmoji(quizManager.currentCategory)
+    property string catName:  quizManager.currentCategory
 
-    // Update when question changes
+    // ── Update category theme when question changes ───────────
     Connections {
         target: quizManager
         onCurrentIndexChanged: {
             quizPage.catColor = quizManager.categoryColor(quizManager.currentCategory)
             quizPage.catEmoji = quizManager.categoryEmoji(quizManager.currentCategory)
             quizPage.catName  = quizManager.currentCategory
-        }
-        onQuizFinished: {
-            navStack.push(Qt.resolvedUrl("ResultScreen.qml"))
         }
     }
 
@@ -46,7 +43,6 @@ Page {
         anchors.fill: parent
         color: "#0d0d1a"
 
-        // Faint top gradient tint matching category
         Rectangle {
             width:  parent.width
             height: parent.height * 0.45
@@ -56,10 +52,6 @@ Page {
                     parseInt(quizPage.catColor.slice(3,5),16)/255,
                     parseInt(quizPage.catColor.slice(5,7),16)/255, 0.18) }
                 GradientStop { position: 1.0; color: "transparent" }
-            }
-
-            Behavior on gradient {
-                // smooth tint change between categories
             }
         }
     }
@@ -132,14 +124,14 @@ Page {
             color: "#1e2d45"
 
             Rectangle {
-                width: parent.width * (quizManager.timeLeft / 15)
+                width: parent.width * (quizManager.timeLeft / quizManager.timerSeconds)
                 height: parent.height
                 radius: parent.radius
-                color: quizManager.timeLeft > 8 ? quizPage.catColor
-                     : quizManager.timeLeft > 4 ? "#f39c12"
-                     :                            "#e74c3c"
+                color: quizManager.timeLeft > (quizManager.timerSeconds * 0.6) ? quizPage.catColor
+                     : quizManager.timeLeft > (quizManager.timerSeconds * 0.3) ? "#f39c12"
+                     :                                                            "#e74c3c"
                 Behavior on width { NumberAnimation { duration: 850 } }
-                Behavior on color { ColorAnimation { duration: 400 } }
+                Behavior on color { ColorAnimation  { duration: 400 } }
             }
         }
 
@@ -215,18 +207,16 @@ Page {
                               : quizPage.catColor
                 border.width: dp(1)
 
-                Behavior on color       { ColorAnimation { duration: 350 } }
-                Behavior on border.color{ ColorAnimation { duration: 350 } }
+                Behavior on color        { ColorAnimation { duration: 350 } }
+                Behavior on border.color { ColorAnimation { duration: 350 } }
 
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.leftMargin: dp(16)
-                    anchors.right: parent.right
-                    anchors.rightMargin: dp(16)
+                    anchors.left:  parent.left;  anchors.leftMargin:  dp(16)
+                    anchors.right: parent.right; anchors.rightMargin: dp(16)
                     spacing: dp(12)
 
-                    // Answer letter badge A B C D
+                    // Answer badge A / B / C / D
                     Rectangle {
                         width: dp(28); height: dp(28); radius: dp(14)
                         color: Qt.rgba(1,1,1,0.08)
@@ -250,7 +240,6 @@ Page {
                     }
                 }
 
-                // Press scale + correct flash
                 scale: 1.0
                 MouseArea {
                     anchors.fill: parent
@@ -258,8 +247,6 @@ Page {
                     onReleased: {
                         answerRect.scale = 1.0
                         if (!quizManager.answered) {
-                            if (index === quizManager.totalQuestions) return
-                            // trigger flash only on correct
                             quizManager.selectAnswer(index)
                         }
                     }
@@ -275,9 +262,9 @@ Page {
         AppText {
             Layout.alignment: Qt.AlignHCenter
             text: quizManager.timeLeft + "s"
-            color: quizManager.timeLeft > 8 ? "#888"
-                 : quizManager.timeLeft > 4 ? "#f39c12"
-                 :                            "#e74c3c"
+            color: quizManager.timeLeft > (quizManager.timerSeconds * 0.6) ? "#888"
+                 : quizManager.timeLeft > (quizManager.timerSeconds * 0.3) ? "#f39c12"
+                 :                                                            "#e74c3c"
             font.pixelSize: dp(13)
         }
     }

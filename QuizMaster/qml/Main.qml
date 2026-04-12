@@ -6,9 +6,16 @@ import "pages"
 App {
     // licenseKey: "<generate one from https://felgo.com/licenseKey>"
 
-    // Single QuizManager instance shared across all screens
     QuizManager {
         id: quizManager
+    }
+
+    // ── Handle quiz completion here where navStack is always in scope ──
+    Connections {
+        target: quizManager
+        onQuizFinished: {
+            navStack.push(Qt.resolvedUrl("pages/ResultScreen.qml"))
+        }
     }
 
     NavigationStack {

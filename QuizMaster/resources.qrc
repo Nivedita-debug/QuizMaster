@@ -5,6 +5,7 @@
         <file>qml/pages/HomeScreen.qml</file>
         <file>qml/pages/QuizScreen.qml</file>
         <file>qml/pages/ResultScreen.qml</file>
+        <file>qml/pages/IntellectScreen.qml</file>
         <file>assets/quiz_data.json</file>
     </qresource>
 </RCC>

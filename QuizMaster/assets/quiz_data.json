@@ -1,7 +1,7 @@
 {
   "_info": {
     "description": "QuizMaster — configurable quiz data file",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "note": "Edit this file to add questions or categories without recompiling"
   },
 
@@ -52,26 +52,26 @@
   "questions": [
     {
       "question": "Which animal has three hearts?",
-      "answers": ["Octopus", "Shark", "Dolphin", "Whale"],
-      "correctIndex": 0,
+      "answers": ["Whale", "Shark", "Dolphin", "Octopus"],
+      "correctIndex": 3,
       "category": "Animals"
     },
     {
       "question": "What is the fastest land animal?",
-      "answers": ["Cheetah", "Lion", "Horse", "Tiger"],
-      "correctIndex": 0,
+      "answers": ["Horse", "Lion", "Cheetah", "Tiger"],
+      "correctIndex": 2,
       "category": "Animals"
     },
     {
       "question": "What is the capital of Germany?",
-      "answers": ["Berlin", "Munich", "Frankfurt", "Hamburg"],
-      "correctIndex": 0,
+      "answers": ["Munich", "Berlin", "Frankfurt", "Hamburg"],
+      "correctIndex": 1,
       "category": "Countries"
     },
     {
       "question": "Which country is known as the Land of the Rising Sun?",
-      "answers": ["Japan", "China", "Thailand", "South Korea"],
-      "correctIndex": 0,
+      "answers": ["Thailand", "China", "Japan", "South Korea"],
+      "correctIndex": 2,
       "category": "Countries"
     },
     {
@@ -118,8 +118,8 @@
     },
     {
       "question": "Which company developed ChatGPT?",
-      "answers": ["OpenAI", "Google", "Microsoft", "Meta"],
-      "correctIndex": 0,
+      "answers": ["Meta", "Google", "Microsoft", "OpenAI"],
+      "correctIndex": 3,
       "category": "Technology"
     },
     {

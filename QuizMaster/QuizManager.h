@@ -60,6 +60,13 @@ public:
     [[nodiscard]] Q_INVOKABLE QString resultColor()                             const;
     [[nodiscard]] Q_INVOKABLE QString categoryGradientBottom(const QString &cat) const;
 
+    // Intellect level — derived from final score percentage
+    [[nodiscard]] Q_INVOKABLE QString intellectLevel()       const;
+    [[nodiscard]] Q_INVOKABLE QString intellectEmoji()       const;
+    [[nodiscard]] Q_INVOKABLE QString intellectDescription() const;
+    [[nodiscard]] Q_INVOKABLE QString intellectColor()       const;
+    [[nodiscard]] Q_INVOKABLE int     intellectStars()       const;  // 1-6 stars
+
 signals:
     void currentIndexChanged();
     void scoreChanged();

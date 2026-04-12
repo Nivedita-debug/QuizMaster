@@ -59,6 +59,26 @@ HEADERS += Logger.h \
            ViewHelper.h
 
 
+# ── Test project reference ────────────────────────────────────
+# Listed here so test source files appear in Qt Creator's file tree
+# when QuizMaster.pro is open.  They are NOT compiled into the app binary.
+# To build and run the tests open QuizMasterAll.pro instead.
+OTHER_FILES += \
+    tests/QuizMasterTests.pro   \
+    tests/main_tests.cpp        \
+    tests/tst_QuizQuestion.h    \
+    tests/tst_QuizQuestion.cpp  \
+    tests/tst_QuizManager.h     \
+    tests/tst_QuizManager.cpp   \
+    tests/tst_ViewHelper.h      \
+    tests/tst_ViewHelper.cpp    \
+    tests/tst_AppLogic.h        \
+    tests/tst_AppLogic.cpp      \
+    tests/tst_Logger.h          \
+    tests/tst_Logger.cpp        \
+    tests/tst_IntellectLevel.h  \
+    tests/tst_IntellectLevel.cpp
+
 android {
     ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android
     OTHER_FILES += android/AndroidManifest.xml       android/build.gradle
